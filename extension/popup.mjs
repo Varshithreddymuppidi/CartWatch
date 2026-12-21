@@ -300,4 +300,4 @@ try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify'
 
 try{await syncSignals('status');}catch{$('views').textContent='Learning status unavailable. Reopen CartWatch.';}
 
-try{const widget=await chrome.runtime.sendMessage({widget:'status'});if(widget&&!widget.error){showWidget(widget.enabled);$('widget-toggle').disabled=false;}}catch{}
+try{const widget=await chrome.runtime.sendMessage({widget:'status'});if(widget&&!widget.error){showWidget(widget.enabled);$('widget-toggle').disabled=false;if(widget.enabled)$('widget-page-status').textContent=({'visible':'Right-side button placed on this page.','unsupported':'Open a supported public Myntra shopping page.','failed':'Button placement failed. Reload Chrome and try again.'})[widget.pageStatus]||'Button status will update on the next visit.';}}catch{}

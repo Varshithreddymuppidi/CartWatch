@@ -9,6 +9,7 @@ const c=require('@sparticuz/chromium'),{chromium}=require('playwright-core'),a=r
  await p.goto('https://www.myntra.com/tshirts/simon+carter+london/simon-carter-london-men-solid-maroon-polo-t-shirt/44302545/buy');
  a.equal(await p.evaluate(paintWidget,true),'visible');a.equal(await p.evaluate(paintWidget,true),'visible');
  a.equal(await p.locator('#cartwatch-shopping-widget').count(),1);
+ const box=await p.locator('#cartwatch-shopping-widget').boundingBox();a.ok(box.x>800&&Math.abs(box.y+box.height/2-640*.46)<2);
  await p.screenshot({path:'widget.png'});
  await p.evaluate(()=>callbacks.forEach(cb=>cb({widgetEnabled:{newValue:false}},'local')));
  a.equal(await p.locator('#cartwatch-shopping-widget').count(),0);

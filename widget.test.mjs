@@ -22,7 +22,7 @@ test('worker keeps widget permission independent, injects only approved pages an
  assert.equal((await msg({widget:'enable'})).enabled,false);
  allowed=true;assert.equal((await msg({widget:'enable'})).enabled,true);assert.equal(state.learning,undefined);
  assert.equal(injected.at(-1).args[0],true);
- chrome.tabs.onUpdated.emit(2,{status:'complete'},{url:'https://www.myntra.com/orders',active:true});await msg({widget:'status'});assert.equal(injected.at(-1).args[0],false);
+ chrome.tabs.onUpdated.emit(2,{status:'complete'},{url:'https://www.myntra.com/orders',active:true});await msg({widget:'status'});assert.ok(injected.some(x=>x.target.tabId===2&&x.args[0]===false));
  const sender={url:page,frameId:0,tab:{url:page,id:1,active:true,windowId:2}};
  assert.equal((await msg({widget:'open'},sender)).ok,true);assert.equal(open,1);
  chrome.runtime.onStartup.emit();await msg({widget:'status'});assert.equal(badges.at(-1),'1');

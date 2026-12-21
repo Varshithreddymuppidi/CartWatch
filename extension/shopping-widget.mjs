@@ -20,12 +20,12 @@ export function paintWidget(enabled){
  if(old)return 'visible';
  const host=document.createElement('div');host.id=id;
  // Store no product data on the merchant page. Closed shadow isolates styles.
- host.style.cssText='all:initial!important;position:fixed!important;right:14px!important;bottom:100px!important;z-index:2147483600!important';
+ host.style.cssText='all:initial!important;position:fixed!important;right:0!important;top:46%!important;transform:translateY(-50%)!important;display:block!important;z-index:2147483600!important';
  const shadow=host.attachShadow({mode:'closed'});
- const button=document.createElement('button');button.type='button';button.textContent='◈ CartWatch';button.setAttribute('aria-label','Open CartWatch shopping assistant');
- button.style.cssText='border:1px solid #b3e48c!important;border-radius:999px;background:#173c2e;color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 4px 16px #0003;cursor:pointer;padding:11px 14px';
+ const button=document.createElement('button');button.type='button';button.textContent='◈  CartWatch';button.setAttribute('aria-label','Open CartWatch shopping assistant');
+ button.style.cssText='border:1px solid #b3e48c!important;border-radius:14px 0 0 14px;background:#173c2e;color:#fff;font:750 14px system-ui,sans-serif;box-shadow:0 6px 22px #0004;cursor:pointer;min-height:48px;padding:12px 15px;display:block;margin-left:auto';
  const status=document.createElement('p');status.hidden=true;status.style.cssText='font:13px system-ui;color:#18372d;background:#fff;padding:8px;border-radius:8px;max-width:180px';
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Hide CartWatch on this page');close.style.cssText='margin-left:3px;border:0;border-radius:99px;background:#fff;color:#173c2e;padding:6px 9px;cursor:pointer';
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Hide CartWatch on this page');close.style.cssText='display:block;margin:4px 2px 0 auto;border:1px solid #d0ded1;border-radius:99px;background:#fff;color:#173c2e;padding:5px 9px;cursor:pointer;font:700 14px system-ui';
  close.addEventListener('click',e=>{if(e.isTrusted)host.remove()});
  button.addEventListener('click',async e=>{if(!e.isTrusted)return;try{const r=await chrome.runtime.sendMessage({widget:'open'});if(r?.ok)return;}catch{}status.textContent='Open CartWatch from Chrome’s toolbar.';status.hidden=false;});
  shadow.append(status,button,close);document.documentElement.append(host);

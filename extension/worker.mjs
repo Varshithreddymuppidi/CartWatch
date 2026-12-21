@@ -39,10 +39,17 @@ async function widgetStatus(){
 }
 async function paintTab(tab,enabled){
   if(tab?.id==null||tab.incognito||!tab.url?.startsWith('https://www.myntra.com/'))return;
-  try{await chrome.scripting.executeScript({target:{tabId:tab.id},func:paintWidget,args:[enabled&&shoppingPage(tab.url)]});}catch{}
+  try{const result=await chrome.scripting.executeScript({target:{tabId:tab.id},func:paintWidget,args:[enabled&&shoppingPage(tab.url)]});return result?.[0]?.result||'unknown';}catch{return 'failed';}
 }
 async function updateWidget(action){
-  if(action==='status')return {enabled:await widgetStatus()};
+  if(action==='status'){
+    const enabled=await widgetStatus();
+    if(!enabled)return {enabled};
+    if(!chrome.tabs.query)return {enabled};
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    if(!shoppingPage(tab?.url))return {enabled,pageStatus:'unsupported'};
+    return {enabled,pageStatus:await paintTab(tab,true)};
+  }
   const enabled=action==='enable'&&await chrome.permissions.contains(access);
   await local.set({widgetEnabled:enabled});
   if(chrome.tabs.query&&await chrome.permissions.contains(access)){
