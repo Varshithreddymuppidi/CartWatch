@@ -480,7 +480,10 @@ if(full){
     const {launchDeals}=await chrome.storage.session.get('launchDeals');
     if(launchDeals){
       await chrome.storage.session.remove('launchDeals');
-      if(Date.now()-launchDeals<8000)selectView('interests');
+      if(launchDeals.track&&Date.now()-launchDeals.track<8000){
+        const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+        if(tab?.id===launchDeals.tab){addProduct();$('read').click();}
+      }else if(Date.now()-launchDeals<8000)selectView('interests');
     }
   }catch{ /* The toolbar remains usable without session storage. */ }
 }

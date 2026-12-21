@@ -1,4 +1,4 @@
-# CartWatch v0.13.0 · Draft privacy notice
+# CartWatch v0.14.0 · Draft privacy notice
 
 CartWatch uses Chrome local extension storage in the current browser profile. People sharing a profile share the same watchlist, follows and preferences. Use different profiles for separate lists. The animation preference stays in this profile.
 
@@ -14,7 +14,7 @@ Specific shopping types are derived locally from the URLs of explicitly confirme
 
 The optional CSV import reads a user-selected file locally, accepts product_type and quantity with an optional status column, stores only validated aggregate counts, and does not retain the raw file. Clear imported counts removes them, while importing again replaces the previous counts. Raw CSV rows are discarded.
 
-The separately opt-in shopping button uses optional Myntra host access to inject a generic launcher on supported public shopping paths; it neither collects page contents nor stores URLs. Learning and launcher toggles are independent and the permission is retained while either is enabled. The toolbar badge displays a count from locally recorded prices, not live offers.
+The separately opt-in shopping button uses optional Myntra host access to inject a dock on supported public shopping paths. Clicking the tag reads the displayed price and MRP locally. Track this product opens the product reader for review before saving. The dock saves no price or URL automatically. Learning and launcher toggles are independent and the permission is retained while either is enabled. The toolbar badge displays a count from locally recorded prices, not live offers.
 
 Festival follows and optional watchlist event labels are stored locally. Local JSON offer imports require a deliberate file selection and confirmation of permission. Only validated fields described in OFFERS.md are stored. Clear offers removes the imported rows. Opening an external product link contacts the chosen store. CartWatch does not add affiliate links. Opted-in target notifications may display your variant and personal event label on the desktop.
 

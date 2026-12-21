@@ -67,18 +67,19 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       queue(()=>updateWidget(msg.widget)).then(reply,()=>reply({error:true}));return true;
     }
   }
-  if(msg?.widget==='open'&&sender.tab?.active&&!sender.tab.incognito&&sender.frameId===0&&shoppingPage(sender.url)&&shoppingPage(sender.tab.url)){
+  if(['open','track'].includes(msg?.widget)&&sender.tab?.active&&!sender.tab.incognito&&sender.frameId===0&&shoppingPage(sender.url)&&shoppingPage(sender.tab.url)){
     queue(async()=>{
       if(!await widgetStatus())return {ok:false};
       try{
         if(chrome.action?.openPopup){
-          await chrome.storage.session?.set({launchDeals:Date.now()});
+          await chrome.storage.session?.set({launchDeals:msg.widget==='track'?{track:Date.now(),tab:sender.tab.id}:Date.now()});
           await chrome.action.openPopup({windowId:sender.tab.windowId});
           return {ok:true};
         }
       }catch{ /* Fall back to an extension tab for this user click. */ }
       try{
         await chrome.storage.session?.remove('launchDeals');
+        if(msg.widget==='track')return {ok:false};
         await chrome.tabs.create({url:chrome.runtime.getURL('popup.html?dashboard=1')});
         return {ok:true};
       }catch{return {ok:false};}

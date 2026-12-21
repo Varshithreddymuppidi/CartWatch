@@ -1,4 +1,4 @@
-# CartWatch v0.13.0
+# CartWatch v0.14.0
 
 The illustrated welcome screen introduces the price watch. Try demo to see the chart draw using fictional prices. Settings → Animations follows the device’s reduced-motion preference by default. Choose Off to disable motion in CartWatch.
 
@@ -67,10 +67,10 @@ Specific types are inferred from a confirmed item’s supported public product p
 Three main tabs: Watchlist, Deals, Settings. Track is a button within Watchlist. In Deals → Previous orders, choose Import previous purchases, then a UTF-8 CSV with exactly product_type,quantity columns, prepared from completed purchases. It works across stores if the counts are normalized to supported types; there is no direct order syncing. Only aggregate counts are saved, replacing the last import. Clear removes counts. Matching uses the larger of imported and confirmed counts instead of assuming they are disjoint. Preview sample deals remains fictional.
 
 ## Shopping button and startup badge
-Turn on Settings → Shopping button to grant optional Myntra site access. A compact launcher appears on supported public Myntra shopping/product pages, never checkout or account paths. Click to open the action popup (Chrome 127+); older or unsupported browsers show the toolbar instruction. Turning off removes the widget; learning remains separate. The toolbar badge counts unpaused, unbought watchlist drops at target recorded within 24 hours, refreshed on startup and saved changes. It does not imply background checks, live merchant offers or deal discovery.
+Turn on Settings → Shopping button to grant optional Myntra site access. A compact launcher appears on supported public Myntra shopping/product pages, never checkout or account paths. Click the lime tag to compare the visible price with MRP. Track this product opens a review form on Chrome 127+. Use the toolbar manually if Chrome blocks the popup. The chart opens Deals. Turning off removes the widget; learning remains separate. The toolbar badge counts unpaused, unbought watchlist drops at target recorded within 24 hours, refreshed on startup and saved changes. It does not imply background checks, live merchant offers or deal discovery.
 
 Patch: public product paths now accept plus signs and URL-encoded spaces in brand names; encoded path separators remain blocked.
 
-The launcher is now docked halfway down the right edge. Opening the popup while shopping can restore the launcher and show its placement status in Settings.
+The launcher is now docked near the upper third of the right edge. Opening the popup while shopping can restore the launcher and show its placement status in Settings.
 
 The optional chrome-fixture.cjs uses CHROME_BIN pointing to Chrome for Testing and playwright-core, with a fresh temporary profile. The native site-access step needs a grant. A skipped grant is not evidence that placement works.
