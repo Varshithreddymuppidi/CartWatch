@@ -6,7 +6,7 @@ const c=require('@sparticuz/chromium'),{chromium}=require('playwright-core'),a=r
  const p=await b.newPage({viewport:{width:960,height:640},deviceScaleFactor:1});
  await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Fictional storefront</title></head><body style="font-family:system-ui;padding:40px;background:#fbfaf6;color:#1b2b23"><h1>Sample shopping page</h1><p>Fictional store fixture · No merchant page or real offer</p><div style="display:flex;gap:24px"><div style="width:300px;height:360px;border-radius:22px;background:#d4dfcd;display:grid;place-items:center;font-size:80px">👕</div><div><h2>Cotton polo</h2><p>Product preview</p><strong>₹899 · sample price</strong></div></div></body></html>'}));
  await p.addInitScript(()=>{window.chrome??={};window.clicked=0;window.callbacks=[];Object.assign(chrome,{runtime:{sendMessage:async()=>{window.clicked++;return {ok:true}}},storage:{onChanged:{addListener:f=>callbacks.push(f),removeListener:f=>{window.callbacks=callbacks.filter(x=>x!==f)}}}})});
- await p.goto('https://www.myntra.com/tshirts/example/polo/12345678/buy');
+ await p.goto('https://www.myntra.com/tshirts/simon+carter+london/simon-carter-london-men-solid-maroon-polo-t-shirt/44302545/buy');
  a.equal(await p.evaluate(paintWidget,true),'visible');a.equal(await p.evaluate(paintWidget,true),'visible');
  a.equal(await p.locator('#cartwatch-shopping-widget').count(),1);
  await p.screenshot({path:'widget.png'});

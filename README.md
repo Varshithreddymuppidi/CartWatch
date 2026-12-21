@@ -1,4 +1,4 @@
-# CartWatch v0.10
+# CartWatch v0.10.1
 Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.
 
 ## Interests
@@ -42,3 +42,5 @@ Three main tabs: Watchlist, For you, Settings. Track is a button within Watchlis
 
 ## Shopping button and startup badge
 Turn on Settings → Shopping button to grant optional Myntra site access. A compact launcher appears on supported public Myntra shopping/product pages, never checkout or account paths. Click to open the action popup (Chrome 127+); older or unsupported browsers show the toolbar instruction. Turning off removes the widget; learning remains separate. The toolbar badge counts unpaused, unbought watchlist drops at target recorded within 24 hours, refreshed on startup and saved changes. It does not imply background checks, live merchant offers or deal discovery.
+
+Patch: public product paths now accept plus signs and URL-encoded spaces in brand names; encoded path separators remain blocked.

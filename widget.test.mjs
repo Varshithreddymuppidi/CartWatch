@@ -5,8 +5,8 @@ const page='https://www.myntra.com/tshirts/test/polo/12345678/buy';
 const now=Date.now();
 const recentRow={observations:[{price:10000,time:now-100,source:'manual'},{price:7000,time:now,source:'manual'}],target:8000,checked:now};
 test('shopping launcher permits only approved public Myntra paths',()=>{
- for(const x of ['https://www.myntra.com/',page,'https://www.myntra.com/men','https://www.myntra.com/search?q=polo'])assert.equal(shoppingPage(x),true,x);
- for(const x of ['https://www.myntra.com/checkout','https://www.myntra.com/orders','https://www.myntra.com/cart','https://www.myntra.com/login','https://www.myntra.com/account','https://www.myntra.com/tshirts/login/polo/12345678/buy','https://other.com/men'])assert.equal(shoppingPage(x),false,x);
+ for(const x of ['https://www.myntra.com/',page,'https://www.myntra.com/tshirts/simon+carter+london/simon-carter-london-men-solid-maroon-polo-t-shirt/44302545/buy','https://www.myntra.com/tshirts/simon%20carter/cotton/44302545/buy','https://www.myntra.com/men','https://www.myntra.com/search?q=polo'])assert.equal(shoppingPage(x),true,x);
+ for(const x of ['https://www.myntra.com/checkout','https://www.myntra.com/orders','https://www.myntra.com/cart','https://www.myntra.com/login','https://www.myntra.com/account','https://www.myntra.com/tshirts/login/polo/12345678/buy','https://www.myntra.com/tshirts/a%2fb/polo/12345678/buy','https://other.com/men'])assert.equal(shoppingPage(x),false,x);
 });
 test('startup badge counts fresh recorded target drops only',()=>{
  assert.equal(recordedDealCount([recentRow,{...recentRow,paused:true},{...recentRow,bought:true},{...recentRow,checked:now-86400001},{...recentRow,target:6000},{...recentRow,observations:[{price:7000,time:now,source:'demo'}]}],now),1);

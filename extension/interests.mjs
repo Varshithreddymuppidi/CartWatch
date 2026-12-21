@@ -13,8 +13,10 @@ export function category(raw){
   try{
     const u=new URL(raw);
     if(u.origin!=='https://www.myntra.com'||u.username||u.password)return '';
-    const match=u.pathname.match(/^\/([a-z-]+)\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,}\/buy\/?$/i);
-    if(!match||/\b(login|account|cart|checkout|payment|payments|billing|orders?|address|profile|wishlist|password)\b/i.test(u.pathname))return '';
+    const path=decodeURI(u.pathname);
+    if(/%(?:2f|5c)/i.test(path))return '';
+    const match=path.match(/^\/([a-z-]+)\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy\/?$/i);
+    if(!match||/\b(login|account|cart|checkout|payment|payments|billing|orders?|address|profile|wishlist|password)\b/i.test(path))return '';
     const segment=match[1].toLowerCase().replace(/-/g,'');
     return categories.find(k=>groups[k].split(' ').some(x=>segment===x||
       ['casual','running','sports','formal','walking','training','outdoor'].some(p=>segment===p+x)))||'';

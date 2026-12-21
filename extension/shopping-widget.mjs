@@ -2,19 +2,20 @@
 export function shoppingPage(raw){
  try{
   const u=new URL(raw);
-  if(u.origin!=='https://www.myntra.com'||u.username||u.password)return false;
-  if(/(?:^|[\/_-])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_-]|$)/i.test(u.pathname))return false;
-  return u.pathname==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,}\/buy)\/?$/i.test(u.pathname)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(u.pathname);
+  const path=decodeURI(u.pathname);
+  if(u.origin!=='https://www.myntra.com'||u.username||u.password||/%(?:2f|5c)/i.test(path))return false;
+  if(/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_+ -]|$)/i.test(path))return false;
+  return path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path);
  }catch{return false;}
 }
 // Chrome serializes this function for injection. Do not depend on module scope.
 export function paintWidget(enabled){
  const id='cartwatch-shopping-widget';
  const old=document.getElementById(id);
- const path=location.pathname;
- const safe=location.origin==='https://www.myntra.com'&&
- !/(?:^|[\/_-])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_-]|$)/i.test(path)&&
- (path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path));
+ let path;try{path=decodeURI(location.pathname)}catch{old?.remove();return 'hidden';}
+ const safe=location.origin==='https://www.myntra.com'&&!/%(?:2f|5c)/i.test(path)&&
+ !/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_+ -]|$)/i.test(path)&&
+ (path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path));
  if(!enabled||!safe){old?.remove();return 'hidden';}
  if(old)return 'visible';
  const host=document.createElement('div');host.id=id;

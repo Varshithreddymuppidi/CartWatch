@@ -11,6 +11,7 @@ test('synthetic size L, ₹704, no inferred colour',()=>{
 });
 test('strict page classes and 30 day expiry',()=>{
  assert.equal(category(url),'Tops');
+ assert.equal(category('https://www.myntra.com/tshirts/simon+carter+london/simon-carter-london-men-solid-maroon-polo-t-shirt/44302545/buy'),'Tops');
  for(const s of ['login','orders','billing','payment','checkout','cart','account','address'])assert.equal(category(url.replace('example',s)),'');
  for(const s of [url.replace('www.', 'other.'),url.replace('buy','cart'),url.replace('shirts','other'),url.replace('https','http')])assert.equal(category(s),'');
  assert.deepEqual(recent({Tops:1,Bags:2,unknown:29},31),{Bags:2});
