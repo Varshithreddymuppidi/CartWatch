@@ -65,6 +65,7 @@ for(const [i,options] of [stores,[...categories,'Unclassified'],seasons].entries
 function drawDeals(){
   const now=Date.now(),local=observed(rows,now),inventory=catalog(feed,now);
   const matches=filterDeals([...local,...inventory.offers],...filterIds.map(id=>$(id).value),following,plans);
+  $('store-shortcuts').open=!matches.length;
   const list=$('offer-list'),events=$('plans');list.replaceChildren();events.replaceChildren();
   for(const name of seasons){
     const on=plans.includes(name);
@@ -91,22 +92,22 @@ function drawDeals(){
   for(const item of matches){
     const {row,store,group,title,variant,checked,amount,percent,before,price,event,ends,url}=item;
     const card=el('article','','card offer'),top=el('div','','card-head');
-    top.append(el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label'),el('strong',percent+' lower','badge hit'));
+    top.append(el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label'));
     const money=el('div','','deal-price');
-    money.append(el('strong',rupees(price)),el('span','Down '+rupees(amount),'down'));
+    money.append(el('strong',rupees(price)),el('span','Down '+rupees(amount),'down'),el('span',percent+' lower','badge hit'));
     card.append(top,el('h2',title),el('div',variant,'fine'),money,
       el('p',row?'Previous record '+rupees(before)+' · '+timeText(item.baseline):'File reference price '+rupees(before),'fine'),
       el('p',(row?(now-checked>86400000?'Older than 24h · ':'')+'You checked ':'Unverified import · Checked ')+timeText(checked),'fine'),
       el('p',row?'Target '+rupees(item.target)+(price<=item.target?' · Reached':' · '+rupees(price-item.target)+' to go'):'File expiry · '+timeText(ends),'fine'));
     const actions=el('div','','actions');
     if(row)actions.append(control('Record price',()=>autofill(row),'secondary'));
-    const link=el('a','Open '+store+' ↗');link.target='_blank';link.rel='noopener noreferrer';link.href=url;
+    const link=el('a','View Deal ↗','view-deal');link.setAttribute('aria-label','View Deal on '+store+' for '+title);link.target='_blank';link.rel='noopener noreferrer';link.href=url;
     link.addEventListener('click',e=>{
       if(!row&&(Date.now()>=ends||Date.now()-checked>21600000)){
         e.preventDefault();drawDeals();setStatus('Offer expired or stale. Refresh the file.');
       }
     });
-    actions.append(link);card.append(actions);list.append(card);
+    top.append(link);if(row)card.append(actions);list.append(card);
   }
 }
 $('offer-consent').addEventListener('change',()=>{$('offer-file').disabled=!$('offer-consent').checked;});
@@ -319,7 +320,7 @@ $('add').addEventListener('click',addProduct);
 $('back-watchlist').addEventListener('click',()=>selectView('watchlist',true));
 for(const name of ['watchlist','interests','settings'])$('tab-'+name).addEventListener('click',()=>selectView(name));
 function showWidget(enabled){
-  widgetOn=enabled;$('recheck').hidden=!enabled;
+  widgetOn=enabled;$('button-help').hidden=enabled;$('recheck').hidden=!enabled;
   $('widget-toggle').textContent=enabled?'On':'Off';
   $('widget-toggle').setAttribute('aria-pressed',String(enabled));
 }
@@ -404,3 +405,27 @@ async function checkWidget(){
 }
 $('recheck').addEventListener('click',checkWidget);
 await checkWidget();
+$('button-help').addEventListener('click',()=>{selectView('settings');$('widget-toggle').focus();});
+const full=typeof location!=='undefined'&&location.search==='?dashboard=1';
+if(full){
+  document.documentElement.classList.add('dashboard');
+  $('dashboard').hidden=true;
+  selectView('interests');
+}else if(chrome.storage.session){
+  try{
+    const {launchDeals}=await chrome.storage.session.get('launchDeals');
+    if(launchDeals){
+      await chrome.storage.session.remove('launchDeals');
+      if(Date.now()-launchDeals<8000)selectView('interests');
+    }
+  }catch{ /* The toolbar remains usable without session storage. */ }
+}
+chrome.storage.onChanged?.addListener((changes,area)=>{
+  if(area!=='local')return;
+  if(changes[db])rows=changes[db].newValue??[];
+  if(changes.eventPlans)plans=changes.eventPlans.newValue??[];
+  if(changes.following)following=changes.following.newValue??[];
+  if(changes.merchantFile)feed=changes.merchantFile.newValue??[];
+  if(changes[themeKey])applyTheme(changes[themeKey].newValue);
+  if(changes[db]||changes.eventPlans||changes.following||changes.merchantFile)render();
+});

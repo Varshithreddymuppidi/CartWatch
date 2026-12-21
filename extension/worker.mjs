@@ -59,7 +59,7 @@ async function updateWidget(action){
   return {enabled};
 }
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
-  if(sender.url===chrome.runtime.getURL('popup.html')){
+  if([chrome.runtime.getURL('popup.html'),chrome.runtime.getURL('popup.html?dashboard=1')].includes(sender.url)){
     if(['status','enable','clear','off'].includes(msg?.interest)){
       queue(()=>change(msg.interest)).then(reply,()=>reply({error:true}));return true;
     }
@@ -69,8 +69,19 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   }
   if(msg?.widget==='open'&&sender.tab?.active&&!sender.tab.incognito&&sender.frameId===0&&shoppingPage(sender.url)&&shoppingPage(sender.tab.url)){
     queue(async()=>{
-      if(!await widgetStatus()||!chrome.action?.openPopup)return {ok:false};
-      try{await chrome.action.openPopup({windowId:sender.tab.windowId});return {ok:true};}catch{return {ok:false};}
+      if(!await widgetStatus())return {ok:false};
+      try{
+        if(chrome.action?.openPopup){
+          await chrome.storage.session?.set({launchDeals:Date.now()});
+          await chrome.action.openPopup({windowId:sender.tab.windowId});
+          return {ok:true};
+        }
+      }catch{ /* Fall back to an extension tab for this user click. */ }
+      try{
+        await chrome.storage.session?.remove('launchDeals');
+        await chrome.tabs.create({url:chrome.runtime.getURL('popup.html?dashboard=1')});
+        return {ok:true};
+      }catch{return {ok:false};}
     }).then(reply,()=>reply({ok:false}));return true;
   }
 });

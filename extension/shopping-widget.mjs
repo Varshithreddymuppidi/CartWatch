@@ -27,12 +27,12 @@ export function paintWidget(enabled){
  // Store no product data on the merchant page. Closed shadow isolates styles.
  host.style.cssText='all:initial!important;position:fixed!important;right:0!important;top:46%!important;transform:translateY(-50%)!important;display:block!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important';
  const shadow=host.attachShadow({mode:'closed'});
- const button=document.createElement('button');button.type='button';button.textContent='◈  CartWatch';button.setAttribute('aria-label','Open CartWatch shopping assistant');
- button.style.cssText='border:1px solid #b3e48c!important;border-radius:14px 0 0 14px;background:#173c2e;color:#fff;font:750 14px system-ui,sans-serif;box-shadow:0 6px 22px #0004;cursor:pointer;min-height:48px;padding:12px 15px;display:block;margin-left:auto';
+ const button=document.createElement('button');button.type='button';button.textContent='CartWatch  ›  Deals';button.setAttribute('aria-label','Open CartWatch deals');
+ button.style.cssText='border:2px solid #102e28!important;border-radius:17px 0 0 17px;background:#b7f56d;color:#102e28;font:760 14px system-ui,sans-serif;box-shadow:0 5px 22px #102e2850;cursor:pointer;min-height:50px;padding:10px 13px;display:block;margin-left:auto';
  const status=document.createElement('p');status.hidden=true;status.style.cssText='font:13px system-ui;color:#18372d;background:#fff;padding:8px;border-radius:8px;max-width:180px';
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Hide CartWatch on this page');close.style.cssText='display:block;margin:4px 2px 0 auto;border:1px solid #d0ded1;border-radius:99px;background:#fff;color:#173c2e;padding:5px 9px;cursor:pointer;font:700 14px system-ui';
  close.addEventListener('click',e=>{if(e.isTrusted){host.remove();chrome.storage.onChanged.removeListener(onChange)}});
- button.addEventListener('click',async e=>{if(!e.isTrusted)return;try{const r=await chrome.runtime.sendMessage({widget:'open'});if(r?.ok)return;}catch{}status.textContent='Open CartWatch from Chrome’s toolbar.';status.hidden=false;});
+ button.addEventListener('click',async e=>{if(!e.isTrusted)return;try{const r=await chrome.runtime.sendMessage({widget:'open'});if(r?.ok)return;}catch{}status.textContent='Open CartWatch from the toolbar and choose Deals. If you just updated, reload this page.';status.hidden=false;});
  shadow.append(status,button,close);document.documentElement.append(host);
  const onChange=(changes,area)=>{if(area==='local'&&changes.widgetEnabled?.newValue===false){host.remove();chrome.storage.onChanged.removeListener(onChange);}};
  chrome.storage.onChanged.addListener(onChange);

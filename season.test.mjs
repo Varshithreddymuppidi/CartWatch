@@ -10,7 +10,7 @@ test('discount uses prior price, with conservative rounding and a small-drop lab
  for(const x of [0,-1,1.5,89900,90000])assert.equal(savings(89900,x),null);
 });
 test('observations exclude demo, pause, purchases, first save and invalid clocks',()=>{
- const r={checked:now,observations:[{time:now-1,price:89900},{time:now,price:70400}]};
+ const r={url:'https://www.myntra.com/handbags/fixture+brand/shopping-bag/12345678/buy',checked:now,observations:[{time:now-1,price:89900},{time:now,price:70400}]};
  assert.equal(observed([r,{...r,paused:true},{...r,bought:true},{...r,checked:now+1},{observations:[r.observations[0]]},{observations:[{source:'demo'},r.observations[1]]}],now).length,1);
 });
 test('local merchant adapter rejects malformed fields, affiliate links and duplicate variants',()=>{

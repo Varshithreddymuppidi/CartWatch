@@ -25,6 +25,11 @@ test('worker keeps widget permission independent, injects only approved pages an
  chrome.tabs.onUpdated.emit(2,{status:'complete'},{url:'https://www.myntra.com/orders',active:true});await msg({widget:'status'});assert.ok(injected.some(x=>x.target.tabId===2&&x.args[0]===false));
  const sender={url:page,frameId:0,tab:{url:page,id:1,active:true,windowId:2}};
  assert.equal((await msg({widget:'open'},sender)).ok,true);assert.equal(open,1);
+ let fallback;
+ chrome.tabs.create=async opts=>{fallback=opts.url;};
+ chrome.action.openPopup=async()=>{throw Error('Popup unavailable')};
+ assert.equal((await msg({widget:'open'},sender)).ok,true);
+ assert.equal(fallback,'popup.html?dashboard=1');
  chrome.runtime.onStartup.emit();await msg({widget:'status'});assert.equal(badges.at(-1),'1');
  await msg({interest:'enable'});await msg({widget:'off'});assert.equal(state.learning,true);
  assert.equal(state.widgetEnabled,false);

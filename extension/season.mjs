@@ -12,7 +12,7 @@ export function savings(before,price){
 export function observed(rows,now=Date.now()){
   return rows.flatMap(row=>{
     const [prev,last]=row.observations.slice(-2);
-    if(!last||row.bought||row.paused||prev.source==='demo'||last.source==='demo')return [];
+    if(!shoppingPage(row.url)||!new URL(row.url).pathname.match(/\/buy\/?$/)||!last||row.bought||row.paused||prev.source==='demo'||last.source==='demo')return [];
     const diff=savings(prev.price,last.price), checked=row.checked??last.time;
     if(!diff||!Number.isSafeInteger(checked)||checked>now||checked<last.time||last.time<prev.time)return [];
     return [{...diff,row,event:seasons.includes(row.plan)?row.plan:'',store:'Myntra',group:row.category||category(row.url)||'Unclassified',
