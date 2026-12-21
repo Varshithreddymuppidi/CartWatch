@@ -122,3 +122,25 @@ header small,header button{white-space:nowrap}header .sketch{flex:0 1 100px}head
 .offer .view-deal{white-space:nowrap;flex:none}
 .offer .label{overflow-wrap:anywhere}
 @media(max-width:500px){#plans{gap:4px}#plans .chip{padding-inline:6px;min-height:31px}.festival img{width:33%}.festival{padding:10px 12px}.festival h1{font-size:21px}.offer .card-head{padding-bottom:7px}}
+.order-panel summary span{float:right;color:var(--graph);font-size:12px}
+.order-panel .consent{margin-top:10px}
+.deal-section{grid-column:1/-1;margin:9px 0;color:var(--ink)}
+.match-reason{font-size:12px;color:var(--graph);background:var(--fill);font-weight:650;display:inline-block;padding:5px 8px;border-radius:8px;margin:8px 0 0}
+.dashboard #offer-list>.card:only-of-type{grid-column:1/-1}
+html:not(.dashboard) #view-interests .festival{display:none}
+html:not(.dashboard) #plans{margin:3px 0 8px}
+html:not(.dashboard) .deal-section{font-size:14px;margin:6px 0}
+html:not(.dashboard) #view-interests .section{margin:5px 0}
+html:not(.dashboard) .order-panel{padding:7px 10px}
+.dashboard #offer-list>.offer{grid-column:auto}
+.dashboard #offer-list>.offer:only-of-type{grid-column:1/-1}
+
+.dashboard #offer-list>.solo{grid-column:1/-1}
+@media(min-width:740px){
+ .dashboard #offer-list>.solo{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}
+ .dashboard .solo .card-head{grid-column:1/-1}
+ .dashboard .solo .match-reason{grid-column:1/-1;justify-self:start}
+ .dashboard .solo h2{grid-column:1}
+ .dashboard .solo .deal-price{grid-column:1}
+ .dashboard .solo .fine,.dashboard .solo .actions{margin:5px 0}
+}

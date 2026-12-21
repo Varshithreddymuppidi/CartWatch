@@ -8,10 +8,11 @@ export const kinds = {
   Dresses: ['Dresses'], Bags: ['Backpacks','Handbags','Bags'],
   Accessories: ['Watches','Sunglasses','Belts']
 };
-export function specificType(row){
+export function specificType(row,title){
   const group=row.category||category(row.url);
   if(!categories.includes(group))return '';
-  let path;try{path=new URL(row.url).pathname.toLowerCase().split('/').slice(1,4).join(' ')}catch{return group}
+  let path=title?.toLowerCase();
+  if(!path)try{path=new URL(row.url).pathname.toLowerCase().split('/').slice(1,4).join(' ')}catch{return group}
   const patterns={
     Tops:[[/\bpolo\b/, 'Polo shirts'],[/\btshirts\b|\bt-shirts?\b/,'T-shirts'],[/\bshirts?\b/,'Shirts'],[/\bhoodies?\b/,'Hoodies'],[/\bjackets?\b/,'Jackets']],
     Footwear:[[/\brunning\b/,'Running shoes'],[/\bsneakers?\b/,'Sneakers'],[/\bformal\b/,'Formal shoes'],[/\bsandals?\b/,'Sandals'],[/\bshoes?\b/,'Shoes']],

@@ -33,3 +33,19 @@ export function mergedProfile(confirmed,imported){
  for(const [type,count] of Object.entries(cleanImported(imported)))map.set(type,Math.max(map.get(type)||0,count));
  return [...map].map(([type,count])=>({type,count})).sort((a,b)=>b.count-a.count||a.type.localeCompare(b.type));
 }
+
+// A minimized order export. Unknown or non-final statuses never count.
+export function parseOrders(csv){
+ const lines=csv.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ if(lines[0]?.trim().toLowerCase()!=='product_type,quantity,status')return parseHistory(csv);
+ if(lines.length>1001||csv.length>100000)throw Error('Choose at most 1,000 orders and 100 KB.');
+ const completed=[];
+ for(const line of lines.slice(1)){
+   if(!line.trim())continue;
+   const fields=line.split(',').map(s=>s.trim());
+   if(fields.length!==3)throw Error('Use product_type,quantity,status only.');
+   if(/^(delivered|completed)$/i.test(fields[2]))completed.push(fields.slice(0,2).join(','));
+ }
+ if(!completed.length)throw Error('No completed or delivered orders found. Your existing profile is unchanged.');
+ return parseHistory(['product_type,quantity',...completed].join('\n'));
+}

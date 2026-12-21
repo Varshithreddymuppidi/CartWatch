@@ -18,8 +18,16 @@
 <button class="primary wide" id="save" type="submit">Save to watchlist</button></form>
 </section>
 <section id="view-interests" aria-label="Deals" hidden>
+<details class="card order-panel" id="order-panel">
+<summary>Previous orders <span id="order-summary"></span></summary>
+<p class="fine">Open your Myntra Orders list, then use this extension’s toolbar popup to read visible delivered items once. Only product types and counts are returned for review. No background access.</p>
+<button id="read-orders" class="primary">Read Myntra orders</button>
+<button id="clear-orders" class="quiet" hidden>Forget order scan</button>
+<p class="fine" id="order-note" role="status"></p>
+<details class="import-details"><summary>Import previous purchases</summary><p class="meta">Choose a local CSV from any store. Only counts per type are stored. This replaces your previous CSV import. Exclude personal columns.</p><p class="fine">Use product_type,quantity,status. Only Delivered and Completed rows count. <a href="orders-template.csv" download>Order template</a>. You can also use confirmed counts only. <a href="type-counts-template.csv" download>Sample CSV template</a>.</p><label class="secondary import-file">Choose CSV<input id="history-file" type="file" accept=".csv,text/csv" aria-label="Import purchase type counts"></label><button id="clear-import" type="button" class="quiet" hidden>Clear imported counts</button><p id="import-status" class="fine" aria-live="polite"></p></details><div id="order-preview" hidden><div id="order-types"></div><button id="confirm-orders" class="primary">Use selected types</button> <button id="cancel-orders" class="quiet">Cancel</button></div>
+</details>
 <div class="festival">
-  <div><span class="label">INDIA · FESTIVAL PLANNER</span><h1>Diwali &amp; beyond</h1><p>Follow an event to prioritise tagged drops. Plans don’t confirm a sale.</p></div>
+  <div><span class="label">INDIA · FESTIVAL PLANNER</span><h1>Diwali &amp; beyond</h1><p>Your purchases come first. Follow events to sort within each group.</p></div>
   <img src="diya.svg" alt="">
 </div>
 <div id="plans" role="group" aria-label="Follow events"></div>
@@ -34,9 +42,9 @@
 <input id="offer-file" aria-label="Offer JSON" type="file" accept=".json,application/json" disabled>
 <button class="secondary" id="clear-offers" hidden>Clear offers</button><p class="fine" id="offer-status" role="status"></p></details>
 <details class="card"><summary>Manage interests</summary><div id="follows" role="group" aria-label="Follow categories"></div></details>
-<div class="card"><h2>Your shopping profile</h2><p class="meta">Derived on this device from purchases you confirm and counts you voluntarily import.</p><div id="purchase-profile"></div><details class="import-details"><summary>Import previous purchases</summary><p class="meta">Choose a small CSV listing completed purchase types and quantities from any store. Only aggregate counts are saved locally; importing replaces the previous import. No login, addresses, payment details or order IDs.</p><p class="fine">Header: product_type,quantity. Example: Running shoes,3. Exclude cancelled and returned items. <a href="type-counts-template.csv" download>Sample CSV template</a>.</p><label class="secondary import-file">Import counts<input id="history-file" type="file" accept=".csv,text/csv" aria-label="Import purchase type counts"></label><button id="clear-import" type="button" class="quiet" hidden>Clear imported counts</button><p id="import-status" class="fine" aria-live="polite"></p></details></div>
+<div class="card"><h2>Your shopping profile</h2><p class="meta">Derived on this device from purchases you confirm and counts you voluntarily import.</p><div id="purchase-profile"></div></div>
 <details class="card"><summary>Fictional demo</summary><p class="meta">Fictional offers only. No live merchant feed connected. See how a discount could match your confirmed purchases or followed types.</p><button type="button" id="sample-deals" class="secondary">Preview sample deals</button><div id="sample-deal-results" aria-live="polite"></div></details>
-<details class="card"><summary>Personalised target matches</summary><p class="meta">Latest two distinct prices for each active variant. Followed types first, then confirmed purchases, then recently viewed types.</p><div id="digest"></div></details>
+<details class="card"><summary>Personalised target matches</summary><p class="meta">Latest two distinct prices for each active variant. Prioritised by previous orders, then followed and recently viewed types.</p><div id="digest"></div></details>
 <details class="card"><summary>Optional browsing-based learning</summary><h2>Recently viewed</h2><p class="meta">Optional. On new active Myntra page loads, CartWatch checks the URL for supported product types. Chrome asks for access to www.myntra.com. Only the category and last day seen are saved locally. Views expire after 30 days and clear on next use. No visit links or automatic order/history access. Turning this off clears views.</p>
 <p id="views"></p><div class="line"><button type="button" id="learn" class="secondary" disabled>Enable learning</button><button type="button" id="clear" hidden>Clear views</button></div></details>
 <div class="card"><h2>Confirmed purchases</h2><p class="meta">Mark a saved variant as bought to pause tracking. Visits never count as purchases.</p><div id="purchases"></div></div>

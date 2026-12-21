@@ -1,7 +1,8 @@
 import {savings,observed,parseOffers,catalog,filterDeals,seasons,stores} from './season.mjs';
-import {parseHistory,cleanImported,mergedProfile} from './purchase-import.mjs';
-import {matchDeals,previewOffers,purchaseTypes} from './deal-engine.mjs';
-import {access,categories,category,digest} from './interests.mjs';
+import {visibleDeliveries,orderPage,profileFor,orderFirst} from './orders.mjs';
+import {parseOrders,cleanImported} from './purchase-import.mjs';
+import {matchDeals,previewOffers} from './deal-engine.mjs';
+import {access,categories,category} from './interests.mjs';
 import {rupees,listing,paise,record,summarize,chartPoints} from './core.mjs';
 import {readVisibleProduct,paintShelf} from './page.mjs';
 const $=id=>document.getElementById(id);
@@ -54,7 +55,42 @@ $('sample-deals').addEventListener('click',()=>{
   if(!matches.length)result.append(el('p','No sample matches. Follow Tops, Footwear or Bags, or mark a matching purchase.','fine'));
   for(const offer of matches)result.append(el('div','DEMO · '+offer.title+' · '+offer.discount+'% off reference price · '+offer.reason,'result'));
 });
-let plans=[],feed=[];
+let plans=[],feed=[],scanned={},review=[];
+function dismissReview(){
+  review=[];$('order-types').replaceChildren();$('order-preview').hidden=true;
+}
+$('read-orders').addEventListener('click',()=>save(async()=>{
+  dismissReview();
+  const note=$('order-note');
+  try{
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    if(!tab||tab.incognito||!orderPage(tab.url)){
+      note.textContent='Use the CartWatch toolbar on the Myntra Orders list, or import a CSV below.';return;
+    }
+    const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:visibleDeliveries});
+    const types=Object.entries(cleanImported(result));
+    if(!types.length){note.textContent='No supported delivered items found. Try a CSV or mark a watchlist item bought.';return;}
+    note.textContent='Review these distinct delivered products. Exclude returns. Saving replaces your previous scan.';
+    for(const [type,count] of types){
+      const label=el('label','','consent'),box=el('input','');
+      box.type='checkbox';box.checked=true;
+      label.append(box,el('span',type+' · '+count));$('order-types').append(label);
+      review.push({type,count,box});
+    }
+    $('order-preview').hidden=false;
+  }catch{note.textContent='Could not read this page. Reopen the toolbar on your orders list or use a CSV.';}
+}));
+$('cancel-orders').addEventListener('click',()=>{dismissReview();$('order-note').textContent='Scan discarded.';});
+async function setScan(data){
+  await chrome.storage.local.set({orderTypes:data});scanned=data;dismissReview();drawInterests();
+  $('order-note').textContent=Object.keys(data).length?'Order preferences updated on this device.':'Order scan removed.';
+}
+$('confirm-orders').addEventListener('click',()=>save(async()=>{
+  const selected=review.filter(x=>x.box.checked).map(x=>[x.type,x.count]);
+  if(!selected.length){$('order-note').textContent='Select at least one type or cancel.';return;}
+  await setScan(Object.fromEntries(selected));
+}));
+$('clear-orders').addEventListener('click',()=>save(()=>setScan({})));
 const timeText=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 const filterIds=['store-choice','type-choice','event-choice'];
 for(const [i,options] of [stores,[...categories,'Unclassified'],seasons].entries()){
@@ -64,7 +100,11 @@ for(const [i,options] of [stores,[...categories,'Unclassified'],seasons].entries
 }
 function drawDeals(){
   const now=Date.now(),local=observed(rows,now),inventory=catalog(feed,now);
-  const matches=filterDeals([...local,...inventory.offers],...filterIds.map(id=>$(id).value),following,plans);
+  const profile=profileFor(rows,imported,scanned);
+  const matches=orderFirst(filterDeals([...local,...inventory.offers],...filterIds.map(id=>$(id).value),following,plans),profile,plans,following);
+  const count=matches.filter(m=>m.tier).length;
+  $('order-summary').textContent=profile.length?profile.length+' type'+(profile.length===1?'':'s')+' · '+count+' match'+(count===1?'':'es'):'Read or import';
+  $('clear-orders').hidden=!Object.keys(scanned).length;
   $('store-shortcuts').open=!matches.length;
   const list=$('offer-list'),events=$('plans');list.replaceChildren();events.replaceChildren();
   for(const name of seasons){
@@ -89,13 +129,18 @@ function drawDeals(){
       control(rows.length?'Open watchlist':'Track a product',()=>rows.length?selectView('watchlist',true):addProduct(),'primary'));
     list.append(none);
   }
+  let section='';
   for(const item of matches){
+    const titleKey=item.tier?'Based on your orders':profile.length?'Other deals':'All deals';
+    if(section!==titleKey){list.append(el('h2',titleKey,'deal-section'));section=titleKey;}
     const {row,store,group,title,variant,checked,amount,percent,before,price,event,ends,url}=item;
-    const card=el('article','','card offer'),top=el('div','','card-head');
+    const single=item.tier?count===1:matches.length-count===1;
+    const card=el('article','',single?'card offer solo':'card offer'),top=el('div','','card-head');
     top.append(el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label'));
     const money=el('div','','deal-price');
     money.append(el('strong',rupees(price)),el('span','Down '+rupees(amount),'down'),el('span',percent+' lower','badge hit'));
-    card.append(top,el('h2',title),el('div',variant,'fine'),money,
+    card.append(top);if(item.reason)card.append(el('p',item.reason,'match-reason'));
+    card.append(el('h2',title),el('div',variant,'fine'),money,
       el('p',row?'Previous record '+rupees(before)+' · '+timeText(item.baseline):'File reference price '+rupees(before),'fine'),
       el('p',(row?(now-checked>86400000?'Older than 24h · ':'')+'You checked ':'Unverified import · Checked ')+timeText(checked),'fine'),
       el('p',row?'Target '+rupees(item.target)+(price<=item.target?' · Reached':' · '+rupees(price-item.target)+' to go'):'File expiry · '+timeText(ends),'fine'));
@@ -146,15 +191,15 @@ function drawInterests(){
   }
   const list=$('digest'),buys=$('purchases');list.replaceChildren();buys.replaceChildren();
   const profile=$('purchase-profile');profile.replaceChildren();
-  const purchased=mergedProfile(purchaseTypes(rows),imported).map(x=>({group:x.type,count:x.count}));
+  const purchased=profileFor(rows,imported,scanned).map(x=>({group:x.type,count:x.count}));
   if(!purchased.length)profile.append(el('p','Confirm a purchase to personalise your recommendations.','fine'));
   for(const {group,count} of purchased)profile.append(el('div',group+' · '+count+' purchased product'+(count===1?'':'s'),'result'));
-  const drops=digest(rows,following,signals.views);
+  const drops=orderFirst(observed(rows).filter(o=>o.price<=o.target),profileFor(rows,imported,scanned),plans,following).filter(o=>o.tier||following.includes(o.group)||Object.hasOwn(signals.views,o.group));
   if(!drops.length)list.append(el('p','No matching drops in your recorded prices.','fine'));
-  for(const {row:r,last,drop,group,rank} of drops){
+  for(const {row:r,price,amount:drop,group,reason} of drops){
     const item=el('div','','result');
-    item.append(el('strong',group+' · '+(rank===3?'Following':rank===2?'Based on confirmed purchases':'Viewed')),
-      el('div',r.title+' · '+r.variant),el('b',rupees(last.price)+'  ↓ '+rupees(drop)+' · Target '+rupees(r.target)),
+    item.append(el('strong',reason||group+' · '+(following.includes(group)?'Following':'Viewed')),
+      el('div',r.title+' · '+r.variant),el('b',rupees(price)+'  ↓ '+rupees(drop)+' · Target '+rupees(r.target)),
       el('p',stamp(r),'fine'));
     list.append(item);
   }
@@ -191,7 +236,7 @@ $('history-file').addEventListener('change',()=>save(async()=>{
   if(!file)return;
   try{
     if(file.size>100000)throw Error('Use a CSV under 100 KB.');
-    const next=parseHistory(await file.text());
+    const next=parseOrders(await file.text());
     await chrome.storage.local.set({importedPurchases:next});imported=next;
     drawInterests();$('import-status').textContent='Imported purchase counts for '+Object.keys(next).length+' types.';
   }catch(e){$('import-status').textContent=e.message||'Import failed.';}
@@ -206,6 +251,7 @@ chrome.permissions.onRemoved?.addListener(info=>{
 
 function selectView(next,focus=false){
   if(demo&&['track','interests'].includes(next)){demo=false;targetOnly=false;render();}
+  if(next!=='interests'&&review.length){dismissReview();$('order-note').textContent='';}
   if(next!==view&&removing){removing=null;render();}view=next;setStatus('');document.documentElement.scrollTop=0;
   for(const name of ['watchlist','track','interests','settings']){
     $('view-'+name).hidden=name!==next;
@@ -381,7 +427,7 @@ function applyTheme(value){
   else document.documentElement.dataset.theme=$('theme').value;
 }
 $('theme').addEventListener('change',async()=>{try{const value=$('theme').value;await chrome.storage.local.set({[themeKey]:value});applyTheme(value);}catch{setStatus('The theme could not be saved.',true);}});
-try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases','eventPlans','merchantFile']);plans=seasons.filter(x=>data.eventPlans?.includes(x));try{feed=parseOffers(data.merchantFile);}catch{feed=[];}following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
+try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases','eventPlans','merchantFile','orderTypes']);scanned=cleanImported(data.orderTypes);plans=seasons.filter(x=>data.eventPlans?.includes(x));try{feed=parseOffers(data.merchantFile);}catch{feed=[];}following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
 render();
 
 try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify').disabled=true;}
@@ -422,10 +468,12 @@ if(full){
 }
 chrome.storage.onChanged?.addListener((changes,area)=>{
   if(area!=='local')return;
+  if(changes.importedPurchases)imported=cleanImported(changes.importedPurchases.newValue);
+  if(changes.orderTypes)scanned=cleanImported(changes.orderTypes.newValue);
   if(changes[db])rows=changes[db].newValue??[];
   if(changes.eventPlans)plans=changes.eventPlans.newValue??[];
   if(changes.following)following=changes.following.newValue??[];
   if(changes.merchantFile)feed=changes.merchantFile.newValue??[];
   if(changes[themeKey])applyTheme(changes[themeKey].newValue);
-  if(changes[db]||changes.eventPlans||changes.following||changes.merchantFile)render();
+  if(changes.orderTypes||changes.importedPurchases||changes[db]||changes.eventPlans||changes.following||changes.merchantFile)render();
 });
