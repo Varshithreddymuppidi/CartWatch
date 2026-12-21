@@ -1,3 +1,4 @@
+import {matchDeals,previewOffers,purchaseTypes} from './deal-engine.mjs';
 import {access,categories,category,digest} from './interests.mjs';
 import {rupees,listing,paise,record,summarize,chartPoints} from './core.mjs';
 import {readVisibleProduct,paintShelf} from './page.mjs';
@@ -38,7 +39,14 @@ function manage(r){
     control(r.bought?'Undo bought':'Mark bought',()=>patch(r,r.bought?{bought:false}:{bought:true,paused:true})));
   return line;
 }
+$('sample-deals').addEventListener('click',()=>{
+  const result=$('sample-deal-results');result.replaceChildren();
+  const matches=matchDeals(previewOffers(),{rows,follows:following});
+  if(!matches.length)result.append(el('p','No sample matches. Follow Tops, Footwear or Bags, or mark a matching purchase.','fine'));
+  for(const offer of matches)result.append(el('div','DEMO · '+offer.title+' · '+offer.discount+'% off reference price · '+offer.reason,'result'));
+});
 function drawInterests(){
+  $('sample-deal-results').replaceChildren();
   const picks=$('follows');picks.replaceChildren();
   for(const group of categories){
     const on=following.includes(group);
@@ -50,11 +58,15 @@ function drawInterests(){
     b.setAttribute('aria-pressed',String(on));picks.append(b);
   }
   const list=$('digest'),buys=$('purchases');list.replaceChildren();buys.replaceChildren();
+  const profile=$('purchase-profile');profile.replaceChildren();
+  const purchased=purchaseTypes(rows).map(x=>({group:x.type,count:x.count}));
+  if(!purchased.length)profile.append(el('p','Confirm a purchase to personalise your recommendations.','fine'));
+  for(const {group,count} of purchased)profile.append(el('div',group+' · '+count+' purchased product'+(count===1?'':'s'),'result'));
   const drops=digest(rows,following,signals.views);
   if(!drops.length)list.append(el('p','No matching drops in your recorded prices.','fine'));
   for(const {row:r,last,drop,group,rank} of drops){
     const item=el('div','','result');
-    item.append(el('strong',group+' · '+(rank===2?'Following':'Viewed')),
+    item.append(el('strong',group+' · '+(rank===3?'Following':rank===2?'Based on confirmed purchases':'Viewed')),
       el('div',r.title+' · '+r.variant),el('b',rupees(last.price)+'  ↓ '+rupees(drop)+' · Target '+rupees(r.target)),
       el('p',stamp(r),'fine'));
     list.append(item);

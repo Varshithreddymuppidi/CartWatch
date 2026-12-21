@@ -23,12 +23,29 @@ export function category(raw){
 export function recent(map={},day=today()){
   return Object.fromEntries(categories.filter(c=>Number.isInteger(map[c])&&day>=map[c]&&day-map[c]<30).map(c=>[c,map[c]]));
 }
+// Use only explicit, local purchase confirmations. Never infer orders from browsing.
+export function purchaseProfile(rows){
+  const counts=new Map(), distinct=new Map();
+  for(const row of rows){
+    const group=row.category||category(row.url);
+    if(row.bought!==true||!categories.includes(group))continue;
+    const key=group;
+    if(!distinct.has(key))distinct.set(key,new Set());
+    // Different sizes of one listing should not inflate a category.
+    const id=row.id?.split('|')[0]||row.url;
+    if(id)distinct.get(key).add(id);
+  }
+  for(const [group,ids] of distinct)counts.set(group,ids.size);
+  return [...counts].map(([group,count])=>({group,count})).sort((a,b)=>b.count-a.count||a.group.localeCompare(b.group));
+}
 export function digest(rows,follows,views){
+  const bought=new Map(purchaseProfile(rows).map(({group,count})=>[group,count]));
   return rows.flatMap(row=>{
     const last=row.observations.at(-1),prev=row.observations.at(-2);
     const group=row.category||category(row.url);
-    const rank=follows.includes(group)?2:Object.hasOwn(views,group)?1:0;
+    const purchaseCount=bought.get(group)||0;
+    const rank=follows.includes(group)?3:purchaseCount?2:Object.hasOwn(views,group)?1:0;
     if(!rank||row.paused||!prev||last.price>=prev.price||last.price>row.target)return [];
-    return [{row,group,rank,drop:prev.price-last.price,last}];
-  }).sort((a,b)=>b.rank-a.rank||b.drop-a.drop||b.last.time-a.last.time);
+    return [{row,group,rank,purchaseCount,drop:prev.price-last.price,last}];
+  }).sort((a,b)=>b.rank-a.rank||b.purchaseCount-a.purchaseCount||b.drop-a.drop||b.last.time-a.last.time);
 }

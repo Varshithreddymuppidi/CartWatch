@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {category,digest,recent,today,access} from './extension/interests.mjs';
+import {category,digest,recent,today,access,purchaseProfile} from './extension/interests.mjs';
 import {record} from './extension/core.mjs';
 import {readVisibleProduct} from './extension/page.mjs';
 const url='https://www.myntra.com/shirts/example/shirt/44302545/buy';
@@ -47,4 +47,20 @@ test('worker consent, deduplication, profile separation, reload, clearing and re
  await import('./extension/worker.mjs?reload');assert.deepEqual((await request('status')).views,{Tops:today()});
  await request('clear');assert.deepEqual(state.views,{});
  load();allowed=false;chrome.permissions.onRemoved.emit(access);await request('status');assert.deepEqual(state,{learning:false,views:{}});
+});
+
+test('confirmed purchase categories improve recommendations without treating views as purchases',()=>{
+  const add=(rows,path,variant,price)=>record(rows,{url:path,variant,price,target:75000}).rows;
+  const polo=url, another=url.replace('44302545','44302546'), sneaker=url.replace('shirts','shoes').replace('44302545','44444444');
+  let rows=[];
+  rows=add(rows,polo,'L',90000); rows[0].bought=true;rows[0].paused=true;
+  rows=add(rows,polo,'M',90000); rows[0].bought=true;rows[0].paused=true;
+  rows=add(rows,another,'L',85000);rows=add(rows,another,'L',70000);
+  rows=add(rows,sneaker,'UK 8',95000);rows=add(rows,sneaker,'UK 8',65000);
+  assert.deepEqual(purchaseProfile(rows),[{group:'Tops',count:1}]);
+  assert.deepEqual(digest(rows,[],{Footwear:today()}).map(x=>[x.group,x.rank]),[['Tops',2],['Footwear',1]]);
+  assert.deepEqual(digest(rows,['Footwear'],{}).map(x=>[x.group,x.rank]),[['Footwear',3],['Tops',2]]);
+  assert.deepEqual(purchaseProfile(rows.filter(x=>!x.bought)),[]);
+  for(const row of rows)row.bought=false;
+  assert.deepEqual(digest(rows,[],{}),[]);
 });

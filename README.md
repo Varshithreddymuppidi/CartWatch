@@ -1,4 +1,4 @@
-# CartWatch v0.6
+# CartWatch v0.8
 Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.
 
 ## Interests
@@ -7,8 +7,8 @@ Read PRIVACY.md before enabling learning. The manual watchlist works with learni
 1. Save a variant in Track. Check its suggested type on the watchlist and change the dropdown if needed. Unsupported links default to Unclassified.
 2. In Interests select one or more types. Click a selected type again to unfollow it.
 3. Optional learning needs its own Enable learning action and Chrome site access. Load a supported product page in an active tab, then reopen CartWatch. The worker only recognises a subset of URL patterns on www.myntra.com. Background tabs, single-page route changes without a completed load and unknown categories may be missed. Use Clear views to reset or Turn off & clear to stop.
-4. Use Record price on that same variant. The digest lists active variants whose latest distinct observed price fell from the prior price and is at or below target. Follows take priority over recent views, then larger rupee drops. Reconfirming the same amount updates the check time without adding a chart point. No live deal feed or automatic price polling.
-5. Mark bought records your confirmation and pauses that variant. Undo bought leaves the watch status unchanged. Resume to watch again. Removing the row removes its purchase label too. Paused items can be updated manually and remain accessible under All items. They are excluded from target counts, the digest and new alerts.
+4. Use Record price on that same variant. The digest lists active variants whose latest distinct observed price fell from the prior price and is at or below target. Follows take priority over confirmed purchase categories, then recent views. Within the same signal rank, distinct purchased products and larger rupee drops come first. Reconfirming the same amount updates the check time without adding a chart point. No live deal feed or automatic price polling.
+5. Mark bought records your confirmation and pauses that variant. Undo bought leaves the watch status unchanged. Resume to watch again. Removing the row removes its purchase label too. The shopping profile counts distinct purchased listings per category, recalculated from current local confirmations. Paused items can be updated manually and remain accessible under All items. They are excluded from target counts, the digest and new alerts.
 
 ## Try it
 1. Extract the ZIP. In desktop Chrome, go to chrome://extensions, enable Developer mode, choose Load unpacked, and select the extracted extension/ folder. If you already loaded v0.5, replace files in the existing unpacked directory and click Reload to retain its locally saved watchlist. Loading a different path may use a different extension identity.
@@ -33,3 +33,6 @@ The editable logo is extension/logo.svg. The popup uses this file directly. The 
 
 ## Browser fixture
 For development only, browser-fixture.cjs uses playwright-core 1.49 and @sparticuz/chromium 131 in an isolated Linux workspace. With these available, run node browser-fixture.cjs from a fresh output directory using the script's full path. It writes PNG files to the working directory. It routes popup assets locally and simulates browser APIs including host consent, tabs, storage and extension messaging. It runs the real worker module and popup code, with fictional products. This does not test Chrome's extension lifecycle, native prompts, actual notifications or live site compatibility.
+
+## Category deal matching prototype
+Specific types are inferred from a confirmed item’s supported public product path (for example Polo shirts, Running shoes). Unclear cases fall back to the broad category. This engine accepts normalized, authorized merchant offers, rejects stale/expired/out-of-stock offers, ranks by confirmed type and explicit follows, and selects opted-in, deduplicated alerts. The popup previews fictional offers only; this does not enable desktop alerts or fetch a live feed. A properly licensed provider adapter, fresh offer data and native notification integration are still required. Run node --test *.test.mjs.

@@ -46,6 +46,14 @@ assert.equal(byText(ui.items,'₹430 below your first observation').length,1);
 await byText(ui.items,'Mark bought')[0].click();
 assert.equal(fixture.cartwatchSavedV1[0].paused,true);
 assert.equal(fixture.cartwatchSavedV1[0].bought,true);
+assert.equal(byText(ui['purchase-profile'],'Shoes · 1 purchased product').length,1);
+ui['tab-interests'].click();
+await byText(ui.follows,'+ Footwear')[0].click();
+ui['sample-deals'].click();
+assert.equal(ui['sample-deal-results'].children.length,1);
+assert.match(ui['sample-deal-results'].children[0].textContent,/^DEMO · Running shoes/);
+assert.equal(notifications.length,1);
+ui['tab-watchlist'].click();
 await ui.notify.click();
 for(const value of ['2499','1999']){
  byText(ui.items,'Record price')[0].click();
@@ -53,6 +61,7 @@ for(const value of ['2499','1999']){
 }
 assert.equal(notifications.length,1);
 await byText(ui.items,'Undo bought')[0].click();
+assert.equal(byText(ui['purchase-profile'],'Shoes · 1 purchased product').length,0);
 assert.equal(fixture.cartwatchSavedV1[0].paused,true);
 await byText(ui.items,'Resume')[0].click();
 assert.equal(fixture.cartwatchSavedV1[0].paused,false);

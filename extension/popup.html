@@ -16,9 +16,11 @@
 <button class="primary wide" id="save" type="submit">Save to watchlist</button></form>
 </section>
 <section id="view-interests" aria-label="Interests" hidden>
-<div class="page-heading"><span class="label">MYNTRA · ON THIS DEVICE</span><h1>Interests</h1><p>Follow product types to prioritise drops on your watchlist.</p></div>
+<div class="page-heading"><span class="label">MYNTRA · ON THIS DEVICE</span><h1>Interests</h1><p>Your followed, purchased and recently viewed types help prioritise recorded price drops.</p></div>
 <div id="follows" role="group" aria-label="Follow categories"></div>
-<div class="card"><h2>Price drops at target</h2><p class="meta">Latest two distinct prices for each active variant. Followed types first, then recently viewed types.</p><div id="digest"></div></div>
+<div class="card"><h2>Your shopping profile</h2><p class="meta">Derived on this device only from items you explicitly mark bought. Undo bought or remove the item to update the profile.</p><div id="purchase-profile"></div></div>
+<div class="card"><h2>Category deal preview</h2><p class="meta">Fictional offers only. No live merchant feed connected. See how a discount could match your confirmed purchases or followed types.</p><button type="button" id="sample-deals" class="secondary">Preview sample deals</button><div id="sample-deal-results" aria-live="polite"></div></div>
+<div class="card"><h2>Price drops at target</h2><p class="meta">Latest two distinct prices for each active variant. Followed types first, then confirmed purchases, then recently viewed types.</p><div id="digest"></div></div>
 <div class="card"><h2>Recently viewed</h2><p class="meta">Optional. On new active Myntra page loads, CartWatch checks the URL for supported product types. Chrome asks for access to www.myntra.com. Only the category and last day seen are saved locally. Views expire after 30 days and clear on next use. No visit links, orders or history imports. Turning this off clears views.</p>
 <p id="views"></p><div class="line"><button type="button" id="learn" class="secondary" disabled>Enable learning</button><button type="button" id="clear" hidden>Clear views</button></div></div>
 <div class="card"><h2>Confirmed purchases</h2><p class="meta">Mark a saved variant as bought to pause tracking. Visits never count as purchases.</p><div id="purchases"></div></div>
