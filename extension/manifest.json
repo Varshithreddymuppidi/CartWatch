@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "CartWatch",
+  "version": "0.6.0",
+  "description": "An opt-in Myntra price panel and exact-variant watchlist.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CartWatch",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "optional_permissions": [
+    "notifications"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon.png"
+  },
+  "optional_host_permissions": [
+    "https://www.myntra.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.mjs",
+    "type": "module"
+  }
+}

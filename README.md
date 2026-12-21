@@ -1,1 +1,35 @@
-# CartWatch
+# CartWatch v0.6
+Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.
+
+## Interests
+Read PRIVACY.md before enabling learning. The manual watchlist works with learning off.
+
+1. Save a variant in Track. Check its suggested type on the watchlist and change the dropdown if needed. Unsupported links default to Unclassified.
+2. In Interests select one or more types. Click a selected type again to unfollow it.
+3. Optional learning needs its own Enable learning action and Chrome site access. Load a supported product page in an active tab, then reopen CartWatch. The worker only recognises a subset of URL patterns on www.myntra.com. Background tabs, single-page route changes without a completed load and unknown categories may be missed. Use Clear views to reset or Turn off & clear to stop.
+4. Use Record price on that same variant. The digest lists active variants whose latest distinct observed price fell from the prior price and is at or below target. Follows take priority over recent views, then larger rupee drops. Reconfirming the same amount updates the check time without adding a chart point. No live deal feed or automatic price polling.
+5. Mark bought records your confirmation and pauses that variant. Undo bought leaves the watch status unchanged. Resume to watch again. Removing the row removes its purchase label too. Paused items can be updated manually and remain accessible under All items. They are excluded from target counts, the digest and new alerts.
+
+## Try it
+1. Extract the ZIP. In desktop Chrome, go to chrome://extensions, enable Developer mode, choose Load unpacked, and select the extracted extension/ folder. If you already loaded v0.5, replace files in the existing unpacked directory and click Reload to retain its locally saved watchlist. Loading a different path may use a different extension identity.
+2. Open the toolbar popup and click Try demo for a fictional price history. Try At target. Your real watchlist is not changed by the demo.
+3. Visit a Myntra product page. Open the popup and choose **Track → Show on page** to display or dismiss the price shelf. Choose **Read Myntra tab** to prefill product details when detectable, or paste the link and enter prices. Verify the exact size and colour yourself before saving.
+4. To log a new price, open the watched item and choose Record price. A notification can fire at a newly recorded drop through your target if you enable optional alerts. No automatic checks while away.
+
+This prototype uses a small set of product-page selectors. It refuses ambiguous prices, and a prefilled price is not a verified offer for the selected variant. Size-specific offers, shipping, stock, coupons and bank discounts can change; check the merchant before buying. Myntra mobile app, native carts, other stores and automatic background price refresh are out of scope.
+
+Tests: node --test core.test.mjs ui.test.mjs interests.test.mjs
+
+## v0.4 interface
+The illustrated welcome screen gives way to saved items and filter counts. The dashed line shows your current target across the chart. The solid line connects only recorded prices. Expand Price history for dates and amounts. Up to 60 variants and the last 40 distinct observations per variant are kept. Lowest includes the initial observation and retained history.
+ 
+Settings lets you change the theme and turn optional desktop alerts on or off. Browser and OS notification settings also apply. Remove asks for confirmation before deleting the item and its history.
+
+## Quick Chrome check
+In a fresh Chrome test profile, load the extension as above. Try demo, filter by At target and exit. From a public Myntra product, use Track → Read Myntra tab. Check the details, save, close and reopen the popup and verify the saved entry. Try Show on page twice to check opening and closing. For a notification check, opt in and use a fictional manual entry with a price above target followed by Record price below target. Turn alerts off and remove the test entry.
+
+## v0.5 branding
+The editable logo is extension/logo.svg. The popup uses this file directly. The page panel includes the same geometry locally in page.mjs. Toolbar icons are rasterized at 16, 32, 48 and 128 px. Light appearance uses white, and System follows your device.
+
+## Browser fixture
+For development only, browser-fixture.cjs uses playwright-core 1.49 and @sparticuz/chromium 131 in an isolated Linux workspace. With these available, run node browser-fixture.cjs from a fresh output directory using the script's full path. It writes PNG files to the working directory. It routes popup assets locally and simulates browser APIs including host consent, tabs, storage and extension messaging. It runs the real worker module and popup code, with fictional products. This does not test Chrome's extension lifecycle, native prompts, actual notifications or live site compatibility.

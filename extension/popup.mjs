@@ -1,0 +1,258 @@
+import {access,categories,category,digest} from './interests.mjs';
+import {rupees,listing,paise,record,summarize,chartPoints} from './core.mjs';
+import {readVisibleProduct,paintShelf} from './page.mjs';
+const $=id=>document.getElementById(id);
+const db='cartwatchSavedV1', themeKey='cartwatchThemeV3';
+let rows=[],demo=false,busy=false,targetOnly=false,view='watchlist',removing=null;
+const setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').hidden=!s;$('status').classList.toggle('error',bad);};
+const sampleURL='https://www.myntra.com/shoes/fictional/demo/12345678/buy';
+const sample1=[2499,2350,2399,2299,2199,2260,2069].reduce((list,price,i)=>record(list,{
+  url:sampleURL,title:'Studio Runner',variant:'UK 9 · black',price:price*100,target:210000,
+  source:'demo',time:Date.now()-(6-i)*86400000
+}).rows,[]);
+const sample=record(sample1,{url:sampleURL.replace('12345678','12345679'),title:'Weekend Canvas',variant:'UK 8 · cream',price:189900,target:160000,source:'demo'}).rows.reverse();
+const el=(tag,s,c)=>{const e=document.createElement(tag);e.textContent=s;if(c)e.className=c;return e;};
+let following=[],signals={learning:false,views:{}};
+const groupOf=r=>r.category||category(r.url)||'Unclassified';
+const stamp=r=>'Last checked by you · '+new Date(r.checked??r.observations.at(-1).time).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function control(title,run,style='quiet'){
+  const button=el('button',title,style);
+  button.type='button';button.addEventListener('click',run);return button;
+}
+function patch(r,values){
+  return save(async()=>{
+    const next=rows.map(x=>x.id===r.id?{...x,...values}:x);
+    await chrome.storage.local.set({[db]:next});rows=next;targetOnly=false;removing=null;render();
+    setStatus(values.bought?'Marked bought. Tracking paused.':values.bought===false?'Purchase label removed. Watch status unchanged.':'Watchlist updated.');
+  });
+}
+function manage(r){
+  const line=el('div','','controls');
+  const select=el('select','');select.setAttribute('aria-label','Product type for '+r.title);
+  for(const c of [...categories,'Unclassified']){
+    const opt=el('option',c);opt.value=c;select.append(opt);
+  }
+  select.value=groupOf(r);
+  select.addEventListener('change',()=>patch(r,{category:select.value}));
+  line.append(select,control(r.paused?'Resume':'Pause',()=>patch(r,{paused:!r.paused})),
+    control(r.bought?'Undo bought':'Mark bought',()=>patch(r,r.bought?{bought:false}:{bought:true,paused:true})));
+  return line;
+}
+function drawInterests(){
+  const picks=$('follows');picks.replaceChildren();
+  for(const group of categories){
+    const on=following.includes(group);
+    const b=control((on?'✓ ':'+ ')+group,()=>save(async()=>{
+      const next=on?following.filter(x=>x!==group):[...following,group];
+      await chrome.storage.local.set({following:next});following=next;drawInterests();
+      picks.children[categories.indexOf(group)].focus();
+    }),'chip');
+    b.setAttribute('aria-pressed',String(on));picks.append(b);
+  }
+  const list=$('digest'),buys=$('purchases');list.replaceChildren();buys.replaceChildren();
+  const drops=digest(rows,following,signals.views);
+  if(!drops.length)list.append(el('p','No matching drops in your recorded prices.','fine'));
+  for(const {row:r,last,drop,group,rank} of drops){
+    const item=el('div','','result');
+    item.append(el('strong',group+' · '+(rank===2?'Following':'Viewed')),
+      el('div',r.title+' · '+r.variant),el('b',rupees(last.price)+'  ↓ '+rupees(drop)+' · Target '+rupees(r.target)),
+      el('p',stamp(r),'fine'));
+    list.append(item);
+  }
+  for(const r of rows.filter(x=>x.bought)){
+    const item=el('div','','result');
+    item.append(el('strong',groupOf(r)+' · '+(r.paused?'Paused':'Watching')),el('div',r.title+' · '+r.variant),
+      control('Undo bought',()=>patch(r,{bought:false})));
+    buys.append(item);
+  }
+  if(!buys.children.length)buys.append(el('p','No items marked bought.','fine'));
+  $('views').textContent=signals.learning?Object.keys(signals.views).join(' · ')||'On · No recent categories':'Learning is off';
+  $('learn').textContent=signals.learning?'Turn off & clear':'Enable learning';
+  $('clear').hidden=!signals.learning;
+}
+async function syncSignals(action){
+  const response=await chrome.runtime.sendMessage({interest:action});
+  if(!response||response.error)throw Error('Could not update local interests.');
+  signals=response;drawInterests();$('learn').disabled=false;
+}
+$('learn').addEventListener('click',()=>save(async()=>{
+  if(signals.learning){
+    await syncSignals('off');
+    if(!await chrome.permissions.remove(access)&&await chrome.permissions.contains(access))
+      setStatus('Learning stopped. Remove remaining site access in Chrome settings.',true);
+    else setStatus('Learning off. Viewed types cleared.');
+  }else{
+    if(!await chrome.permissions.request(access)){setStatus('Access declined. Learning stays off.');return;}
+    try{await syncSignals('enable');}catch(e){await chrome.permissions.remove(access);throw e;}
+  }
+}));
+$('clear').addEventListener('click',()=>save(()=>syncSignals('clear')));
+chrome.permissions.onRemoved?.addListener(info=>{
+  if(info.origins?.length){signals={learning:false,views:{}};drawInterests();}
+});
+
+function selectView(next,focus=false){
+  if(demo&&['track','interests'].includes(next)){demo=false;targetOnly=false;render();}
+  if(next!==view&&removing){removing=null;render();}view=next;setStatus('');document.documentElement.scrollTop=0;
+  for(const name of ['watchlist','track','interests','settings']){
+    $('view-'+name).hidden=name!==next;
+    $('tab-'+name).setAttribute('aria-pressed',String(name===next));
+  }
+  $('demo').hidden=!demo&&!rows.length&&next==='watchlist';
+  if(focus)(next==='track'?$('url'):$('tab-'+next)).focus();
+}
+function resetTrack(){
+  $('watch').reset();$('form-title').textContent='Track a product';$('save').textContent='Save to watchlist';
+}
+function addProduct(){resetTrack();selectView('track',true);}
+function autofill(r){resetTrack();selectView('track');$('form-title').textContent='Record a new price';$('save').textContent='Save price update';$('url').value=listing(r.url).url;$('title').value=r.title;$('variant').value=r.variant;$('target').value=r.target/100;$('price').focus();}
+function metric(label,price){const wrap=el('div','','metric');wrap.append(el('span',label),el('strong',rupees(price)));return wrap;}
+function render(){
+  drawInterests();
+  const root=$('items');root.replaceChildren();$('mode').hidden=!demo;$('demo').textContent=demo?'Exit demo':'Try demo';$('add').hidden=demo;
+  $('all').setAttribute('aria-pressed',String(!targetOnly));$('hits').setAttribute('aria-pressed',String(targetOnly));
+  const data=demo?sample:rows;
+  $('hero').hidden=!!data.length;
+  $('section').hidden=!data.length||demo;
+  $('demo').hidden=!demo&&!data.length&&view==='watchlist';
+  const hits=data.filter(x=>!x.paused&&summarize(x).targetReached);
+  $('all').textContent='All items · '+data.length;
+  $('hits').textContent='At target · '+hits.length;
+  $('filters').hidden=!data.length;
+  const all=targetOnly?hits:data;
+  if(!all.length){
+    const empty=el('div','','empty');
+    if(!data.length){
+      empty.className='welcome';
+      const start=el('button','Track a product','primary wide');
+      start.type='button';start.addEventListener('click',addProduct);
+      const more=el('button','Try demo','quiet wide');more.type='button';
+      more.addEventListener('click',()=>$('demo').click());
+      empty.append(start,more);
+    }else{
+      const clear=el('button','Show all items','secondary');clear.type='button';
+      clear.addEventListener('click',()=>{$('all').click();$('all').focus();});
+      empty.append(el('h3','Nothing is at target yet'),clear);
+    }
+    root.append(empty);
+  }
+  for(const r of all){
+    const stats=summarize(r), diff=stats.difference, card=el('article','','card');
+    const head=el('div','','card-head'),label=el('div','');label.append(el('strong',r.title,'card-title'),el('p',r.variant,'meta'));head.append(label,el('span',r.paused?'Paused':stats.targetReached?'At target':'Watching',!r.paused&&stats.targetReached?'badge hit':'badge'));card.append(head);
+    const prices=el('div','','prices');prices.append(metric('Latest',stats.latest),metric('Lowest',stats.low),metric('Target',r.target));card.append(prices);
+    if(stats.count>1)card.append(el('p',diff<0?rupees(-diff)+' below your first observation':diff>0?rupees(diff)+' above your first observation':'No change from your first observation',diff<0?'down':'meta'));
+    if(stats.count>1){
+      const ns='http://www.w3.org/2000/svg';
+      const draw=(tag,attrs)=>{
+        const node=document.createElementNS(ns,tag);
+        for(const [key,val] of Object.entries(attrs))node.setAttribute(key,String(val));
+        return node;
+      };
+      const prices=r.observations.map(o=>o.price);
+      const high=Math.max(...prices,r.target),low=Math.min(...prices,r.target);
+      const y=price=>high===low?24:4+40*(high-price)/(high-low);
+      const points=chartPoints(r.observations).map(([x],i)=>[x,y(prices[i])]);
+      const curve=points.map(pt=>pt.join(',')).join(' ');
+      const svg=draw('svg',{viewBox:'-2 -2 304 54',role:'img','aria-label':
+        'Observed prices from '+rupees(prices[0])+' to '+rupees(stats.latest)+'. Dashed line at '+rupees(r.target)});
+      svg.classList.add('trend');
+      const [cx,cy]=points.at(-1);
+      svg.append(draw('polygon',{points:'4,52 '+curve+' 296,52',fill:'currentColor',opacity:0.09}),
+        draw('line',{x1:2,x2:298,y1:y(r.target),y2:y(r.target),stroke:'var(--guide)','stroke-dasharray':'5 4','stroke-width':1.6}),
+        draw('polyline',{points:curve,fill:'none','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}),
+        draw('circle',{cx,cy,r:4,fill:'currentColor'}));
+      const key=el('div','','legend');
+      const date=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+      key.append(el('span',date(r.observations[0].time)),el('span','Target','key'),el('span',date(r.observations.at(-1).time)));
+      card.append(svg,key);
+    }
+    if(!demo)card.append(el('p',stamp(r),'fine'));
+    const detail=el('details','','history');detail.append(el('summary','Price history ('+stats.count+')'));
+    const entries=el('ul','');for(const o of r.observations.slice().reverse())entries.append(el('li',rupees(o.price)+' · '+new Date(o.time).toLocaleString()+' · '+(o.source==='demo'?'sample':'confirmed by you')));detail.append(entries);card.append(detail);
+    if(!demo){
+      const actions=el('div','','actions'),a=el('a','Open product');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+      const update=el('button','Record price','secondary');update.type='button';update.addEventListener('click',()=>autofill(r));
+      const remove=el('button',removing===r.id?'Confirm remove':'Remove','quiet danger');remove.type='button';
+      remove.addEventListener('click',()=>{if(removing!==r.id){removing=r.id;render();return;}save(async()=>{const next=rows.filter(x=>x.id!==r.id);await chrome.storage.local.set({[db]:next});rows=next;removing=null;targetOnly=false;render();setStatus('Removed from your watchlist.');$('tab-watchlist').focus();});});
+      actions.append(update,a,remove);
+      if(removing===r.id){const cancel=el('button','Cancel','secondary');cancel.type='button';cancel.addEventListener('click',()=>{removing=null;render();$('items').querySelectorAll('.danger')[all.indexOf(r)]?.focus();});actions.replaceChildren(remove);actions.append(cancel);card.append(el('p','Remove this item and its saved price history?','remove-note'));queueMicrotask(()=>cancel.focus());}
+      card.append(actions);if(removing!==r.id)card.append(manage(r));
+    }root.append(card);
+  }
+}
+async function save(fn){if(busy)return;busy=true;try{await fn();}catch(e){setStatus(e instanceof Error?e.message:'Could not save this change.',true);}finally{busy=false;}}
+$('watch').addEventListener('submit',e=>{e.preventDefault();save(async()=>{
+  for(const [id,valid,message] of [
+    ['url',listing,'Paste a Myntra product link ending in /buy.'],
+    ['variant',v=>v.trim(),'Enter the exact size and colour.'],
+    ['price',paise,'Enter a valid observed price in rupees.'],
+    ['target',paise,'Enter a valid target price in rupees.']
+  ]){
+    if(!valid($(id).value)){
+      $(id).focus();setStatus(message,true);return;
+    }
+  }
+  const {rows:next,row,reached}=record(rows,{url:$('url').value,title:$('title').value,variant:$('variant').value,price:paise($('price').value),target:paise($('target').value)});
+  await chrome.storage.local.set({[db]:next});rows=next;targetOnly=false;resetTrack();selectView('watchlist');render();$('tab-watchlist').focus();
+  setStatus(row.paused?'Saved. This item is paused.':reached?'Target hit on this observation. Check the final price on Myntra.':'Price saved on this device.');
+  if(!row.paused&&reached&&await chrome.permissions.contains({permissions:['notifications']})){
+    try{await chrome.notifications.create({type:'basic',iconUrl:chrome.runtime.getURL('icon.png'),title:'CartWatch target reached',message:row.title+' · '+rupees(row.observations.at(-1).price)+' (observed)'});}catch{setStatus('Target hit. Desktop notification unavailable.');}
+  }
+});});
+$('demo').addEventListener('click',()=>{demo=!demo;targetOnly=false;removing=null;selectView('watchlist');render();$('tab-watchlist').focus();});
+$('add').addEventListener('click',addProduct);
+for(const name of ['watchlist','track','interests','settings'])$('tab-'+name).addEventListener('click',()=>selectView(name));
+const alertAccess={permissions:['notifications']};
+let alerts=false;
+function showAlerts(on){
+  alerts=on;
+  $('notify').textContent=on?'On':'Off';
+  $('notify').setAttribute('aria-pressed',String(on));
+}
+$('notify').addEventListener('click',async()=>{
+  $('notify').disabled=true;
+  try{
+    if(alerts)await chrome.permissions.remove(alertAccess);
+    else await chrome.permissions.request(alertAccess);
+    showAlerts(await chrome.permissions.contains(alertAccess));
+    setStatus(alerts?'Desktop alerts are on for drops you record.':'Desktop alerts are off.');
+  }catch{setStatus('Could not change alert permission.',true);}
+  finally{$('notify').disabled=false;}
+});
+for(const [id,on] of [['all',false],['hits',true]])$(id).addEventListener('click',()=>{removing=null;targetOnly=on;render();});
+async function currentProduct(){
+  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+  const p=listing(tab?.url);
+  if(!p||tab.id==null)throw Error('Open a Myntra product page, then reopen CartWatch.');
+  const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:readVisibleProduct});
+  if(listing(result?.url)?.id!==p.id)throw Error('The page changed. Reopen CartWatch and try again.');
+  return {tab,p,result};
+}
+$('read').addEventListener('click',async()=>{try{
+  const {p,result}=await currentProduct();
+  const variant=[result.size,result.colour].filter(Boolean).join(' · ');
+  $('url').value=p.url;$('title').value=result.title;$('variant').value=variant;
+  $('price').value=paise(result.price)?String(paise(result.price)/100):'';
+  setStatus($('price').value?'Confirm size, colour and price before saving.':'No clear sale price found. Enter the displayed price for your variant.');
+}catch(e){setStatus(e.message||'Could not read this product page.');}});
+$('shelf').addEventListener('click',async()=>{try{
+  const {tab,p,result}=await currentProduct();
+  const u=new URL(result.url), n=paise(result.price);
+  const related=rows.filter(r=>listing(r.url)?.id===p.id).slice(0,5).map(r=>{
+    const x=summarize(r);return r.variant+' • saved '+rupees(x.latest)+' • target '+rupees(r.target);
+  });
+  const [{result:state}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:paintShelf,args:[{origin:u.origin,path:u.pathname.replace(/[/]$/,''),title:result.title||'Myntra product',current:n?'Page shows '+rupees(n)+' · verify variant':'No clear page price detected',rows:related}]});
+  setStatus(state==='visible'?'Price panel opened on the product page.':state==='hidden'?'Price panel closed.':'Page changed; retry from the product tab.');
+}catch(e){setStatus(e.message||'Could not open the panel.');}});
+function applyTheme(value){
+  $('theme').value=['light','dark'].includes(value)?value:'system';
+  if($('theme').value==='system')delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=$('theme').value;
+}
+$('theme').addEventListener('change',async()=>{try{const value=$('theme').value;await chrome.storage.local.set({[themeKey]:value});applyTheme(value);}catch{setStatus('The theme could not be saved.',true);}});
+try{const data=await chrome.storage.local.get([db,themeKey,'following']);following=categories.filter(c=>data.following?.includes(c));rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
+render();
+
+try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify').disabled=true;}
+
+try{await syncSignals('status');}catch{$('views').textContent='Learning status unavailable. Reopen CartWatch.';}
