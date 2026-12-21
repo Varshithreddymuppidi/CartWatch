@@ -1,4 +1,6 @@
 # CartWatch v0.11.1
+[Android 0.2 source and build instructions](android/README.md) · [Android test report](android/TESTS.md)
+
 Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.
 
 [Windows update and shopping button instructions](WINDOWS.md). Choose View Deal to open a retailer product in a new tab. Open CartWatch full dashboard opens a dedicated extension page.

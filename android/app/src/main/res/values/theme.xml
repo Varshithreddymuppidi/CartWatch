@@ -1,0 +1,10 @@
+<resources>
+    <color name="pine">#102E28</color>
+    <style name="CartTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#136849</item>
+        <item name="android:statusBarColor">@color/pine</item>
+        <item name="android:navigationBarColor">@color/pine</item>
+        <item name="android:windowBackground">@color/pine</item>
+    </style>
+</resources>
