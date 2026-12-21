@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 162">
+<defs>
+ <radialGradient id="glow"><stop stop-color="#ffd785" stop-opacity=".55"/><stop offset="1" stop-color="#ffb849" stop-opacity="0"/></radialGradient>
+ <linearGradient id="clay" x2=".2" y2="1"><stop stop-color="#ffae71"/><stop offset="1" stop-color="#cc563f"/></linearGradient>
+ <path id="petal" d="M0 -40Q-12 -58 0 -72Q12 -58 0 -40Z" />
+ <g id="four"><use href="#petal"/><use href="#petal" transform="rotate(15)"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(45)"/></g>
+</defs>
+<g transform="translate(99 81)" fill="#216452" stroke="#50c994" stroke-width=".65">
+ <use href="#four"/><use href="#four" transform="rotate(60)"/><use href="#four" transform="rotate(120)"/><use href="#four" transform="rotate(180)"/><use href="#four" transform="rotate(240)"/><use href="#four" transform="rotate(300)"/>
+ <circle r="75" stroke="#d6f8af" stroke-width="2" stroke-dasharray="1 9" fill="none"/>
+</g>
+<circle cx="99" cy="67" r="64" fill="url(#glow)"/>
+<ellipse cx="98" cy="139" rx="60" ry="7" fill="#0c372e"/>
+<path d="M36 93Q100 118 162 93Q139 138 98 139Q55 138 36 93" fill="url(#clay)"/>
+<path d="M35 93Q99 68 163 93Q99 120 35 93" fill="#893f31" stroke="#ffd98a" stroke-width="3"/>
+<path d="M52 108Q61 125 72 113Q84 134 98 115Q111 134 124 113Q136 125 145 108" fill="none" stroke="#ffe89d" stroke-width="3"/>
+<path d="M99 93C57 78 107 47 99 23Q139 76 99 93" fill="#ffb443"/><path d="M99 93Q80 77 104 53Q119 85 99 93" fill="#fff5b9"/>
+<path d="M23 23v16m-8-8h16m135 4v12m-6-6h12m-2 71v16m-8-8h16" stroke="#ffda8b" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

@@ -1,3 +1,4 @@
+import {savings,observed,parseOffers,catalog,filterDeals,seasons,stores} from './season.mjs';
 import {parseHistory,cleanImported,mergedProfile} from './purchase-import.mjs';
 import {matchDeals,previewOffers,purchaseTypes} from './deal-engine.mjs';
 import {access,categories,category,digest} from './interests.mjs';
@@ -38,6 +39,13 @@ function manage(r){
   select.addEventListener('change',()=>patch(r,{category:select.value}));
   line.append(select,control(r.paused?'Resume':'Pause',()=>patch(r,{paused:!r.paused})),
     control(r.bought?'Undo bought':'Mark bought',()=>patch(r,r.bought?{bought:false}:{bought:true,paused:true})));
+  const plan=el('select','');plan.setAttribute('aria-label','Shopping plan for '+r.title);
+  for(const name of ['',...seasons]){
+    const opt=el('option',name||'No event');opt.value=name;plan.append(opt);
+  }
+  plan.value=r.plan||'';
+  plan.addEventListener('change',()=>patch(r,{plan:plan.value}));
+  line.append(plan);
   return line;
 }
 $('sample-deals').addEventListener('click',()=>{
@@ -46,7 +54,83 @@ $('sample-deals').addEventListener('click',()=>{
   if(!matches.length)result.append(el('p','No sample matches. Follow Tops, Footwear or Bags, or mark a matching purchase.','fine'));
   for(const offer of matches)result.append(el('div','DEMO · '+offer.title+' · '+offer.discount+'% off reference price · '+offer.reason,'result'));
 });
+let plans=[],feed=[];
+const timeText=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+const filterIds=['store-choice','type-choice','event-choice'];
+for(const [i,options] of [stores,[...categories,'Unclassified'],seasons].entries()){
+  const menu=$(filterIds[i]);
+  for(const value of options){const opt=el('option',value);opt.value=value;menu.append(opt);}
+  menu.addEventListener('change',drawDeals);
+}
+function drawDeals(){
+  const now=Date.now(),local=observed(rows,now),inventory=catalog(feed,now);
+  const matches=filterDeals([...local,...inventory.offers],...filterIds.map(id=>$(id).value),following,plans);
+  const list=$('offer-list'),events=$('plans');list.replaceChildren();events.replaceChildren();
+  for(const name of seasons){
+    const on=plans.includes(name);
+    const pick=control((on?'✓ ':'+ ')+name,()=>save(async()=>{
+      const next=on?plans.filter(x=>x!==name):[...plans,name];
+      await chrome.storage.local.set({eventPlans:next});plans=next;drawDeals();events.children[seasons.indexOf(name)].focus();
+    }),'chip');
+    pick.setAttribute('aria-pressed',String(on));events.append(pick);
+  }
+  $('feed-state').textContent=feed.length?
+    'Unverified file · '+inventory.offers.length+' current by file dates · '+inventory.expired+' expired · '+inventory.stale+' stale · '+inventory.pending+' upcoming. Check the retailer.':
+    'No merchant feed connected. Prices come from your records.';
+  $('clear-offers').hidden=!feed.length;
+  $('match-total').textContent=matches.length+' result'+(matches.length===1?'':'s');
+  if(!matches.length){
+    const none=el('div','','card');
+    const filtered=filterIds.some(id=>$(id).value);
+    none.append(el('h2',filtered?'No matches for these filters':'No price drops yet'),
+      el('p',filtered?'Tag an item on your watchlist or import a matching offer.':'Save a product, then record a lower price for the same variant to see the difference.','fine'));
+    none.append(filtered?control('Clear filters',()=>{filterIds.forEach(id=>$(id).value='');drawDeals();},'secondary'):
+      control(rows.length?'Open watchlist':'Track a product',()=>rows.length?selectView('watchlist',true):addProduct(),'primary'));
+    list.append(none);
+  }
+  for(const item of matches){
+    const {row,store,group,title,variant,checked,amount,percent,before,price,event,ends,url}=item;
+    const card=el('article','','card offer'),top=el('div','','card-head');
+    top.append(el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label'),el('strong',percent+' lower','badge hit'));
+    const money=el('div','','deal-price');
+    money.append(el('strong',rupees(price)),el('span','Down '+rupees(amount),'down'));
+    card.append(top,el('h2',title),el('div',variant,'fine'),money,
+      el('p',row?'Previous record '+rupees(before)+' · '+timeText(item.baseline):'File reference price '+rupees(before),'fine'),
+      el('p',(row?(now-checked>86400000?'Older than 24h · ':'')+'You checked ':'Unverified import · Checked ')+timeText(checked),'fine'),
+      el('p',row?'Target '+rupees(item.target)+(price<=item.target?' · Reached':' · '+rupees(price-item.target)+' to go'):'File expiry · '+timeText(ends),'fine'));
+    const actions=el('div','','actions');
+    if(row)actions.append(control('Record price',()=>autofill(row),'secondary'));
+    const link=el('a','Open '+store+' ↗');link.target='_blank';link.rel='noopener noreferrer';link.href=url;
+    link.addEventListener('click',e=>{
+      if(!row&&(Date.now()>=ends||Date.now()-checked>21600000)){
+        e.preventDefault();drawDeals();setStatus('Offer expired or stale. Refresh the file.');
+      }
+    });
+    actions.append(link);card.append(actions);list.append(card);
+  }
+}
+$('offer-consent').addEventListener('change',()=>{$('offer-file').disabled=!$('offer-consent').checked;});
+$('offer-file').addEventListener('change',()=>save(async()=>{
+  const file=$('offer-file').files?.[0];if(!file)return;
+  try{
+    if(!$('offer-consent').checked||file.size>100000)throw Error('Confirm the source and use a JSON file up to 100 KB.');
+    let data;try{data=JSON.parse(await file.text());}catch{throw Error('The file is not valid JSON.');}
+    const next=parseOffers(data);
+    await chrome.storage.local.set({merchantFile:next});feed=next;drawDeals();
+    $('offer-status').textContent='Replaced local offers. Source and prices remain unverified.';
+  }catch(e){$('offer-status').textContent=e.message;}
+  finally{$('offer-file').value='';$('offer-consent').checked=false;$('offer-file').disabled=true;}
+}));
+$('clear-offers').addEventListener('click',()=>save(async()=>{
+  await chrome.storage.local.set({merchantFile:[]});feed=[];drawDeals();$('offer-status').textContent='File offers cleared.';
+}));
+if(typeof window!=='undefined')window.setInterval(()=>{
+  if(view==='interests'&&feed.length&&!$('offer-list').contains(document.activeElement)&&!$('plans').contains(document.activeElement))drawDeals();
+},30000);
+
+
 function drawInterests(){
+  drawDeals();
   $('sample-deal-results').replaceChildren();
   $('clear-import').hidden=Object.keys(imported).length===0;
   const picks=$('follows');picks.replaceChildren();
@@ -127,6 +211,7 @@ function selectView(next,focus=false){
     $('tab-'+name)?.setAttribute('aria-pressed',String(name===next||(name==='watchlist'&&next==='track')));
   }
   $('demo').hidden=!demo&&!rows.length&&next==='watchlist';
+  if(next==='interests')drawDeals();
   if(focus)(next==='track'?$('url'):$('tab-'+next)).focus();
 }
 function resetTrack(){
@@ -168,6 +253,8 @@ function render(){
     const stats=summarize(r), diff=stats.difference, card=el('article','','card');
     const head=el('div','','card-head'),label=el('div','');label.append(el('strong',r.title,'card-title'),el('p',r.variant,'meta'));head.append(label,el('span',r.paused?'Paused':stats.targetReached?'At target':'Watching',!r.paused&&stats.targetReached?'badge hit':'badge'));card.append(head);
     const prices=el('div','','prices');prices.append(metric('Latest',stats.latest),metric('Lowest',stats.low),metric('Target',r.target));card.append(prices);
+    const reduction=savings(r.observations.at(-2)?.price,stats.latest);
+    if(reduction)card.append(el('div',reduction.percent+' lower · Down '+rupees(reduction.amount)+' from '+rupees(r.observations.at(-2).price),'discount-strip'));
     if(stats.count>1)card.append(el('p',diff<0?rupees(-diff)+' below your first observation':diff>0?rupees(diff)+' above your first observation':'No change from your first observation',diff<0?'down':'meta'));
     if(stats.count>1){
       const ns='http://www.w3.org/2000/svg';
@@ -223,8 +310,8 @@ $('watch').addEventListener('submit',e=>{e.preventDefault();save(async()=>{
   const {rows:next,row,reached}=record(rows,{url:$('url').value,title:$('title').value,variant:$('variant').value,price:paise($('price').value),target:paise($('target').value)});
   await chrome.storage.local.set({[db]:next});rows=next;targetOnly=false;resetTrack();selectView('watchlist');render();$('tab-watchlist').focus();
   setStatus(row.paused?'Saved. This item is paused.':reached?'Target hit on this observation. Check the final price on Myntra.':'Price saved on this device.');
-  if(!row.paused&&reached&&await chrome.permissions.contains({permissions:['notifications']})){
-    try{await chrome.notifications.create({type:'basic',iconUrl:chrome.runtime.getURL('icon.png'),title:'CartWatch target reached',message:row.title+' · '+rupees(row.observations.at(-1).price)+' (observed)'});}catch{setStatus('Target hit. Desktop notification unavailable.');}
+  if(!row.paused&&!row.bought&&reached&&await chrome.permissions.contains({permissions:['notifications']})){
+    try{await chrome.notifications.create({type:'basic',iconUrl:chrome.runtime.getURL('icon.png'),title:'CartWatch target reached',message:(row.plan?row.plan+' plan · ':'')+row.title+' · '+row.variant+' · '+rupees(row.observations.at(-1).price)+' recorded · down '+rupees(row.observations.at(-2).price-row.observations.at(-1).price)});}catch{setStatus('Target hit. Desktop notification unavailable.');}
   }
 });});
 $('demo').addEventListener('click',()=>{demo=!demo;targetOnly=false;removing=null;selectView('watchlist');render();$('tab-watchlist').focus();});
@@ -232,7 +319,7 @@ $('add').addEventListener('click',addProduct);
 $('back-watchlist').addEventListener('click',()=>selectView('watchlist',true));
 for(const name of ['watchlist','interests','settings'])$('tab-'+name).addEventListener('click',()=>selectView(name));
 function showWidget(enabled){
-  widgetOn=enabled;
+  widgetOn=enabled;$('recheck').hidden=!enabled;
   $('widget-toggle').textContent=enabled?'On':'Off';
   $('widget-toggle').setAttribute('aria-pressed',String(enabled));
 }
@@ -241,7 +328,7 @@ $('widget-toggle').addEventListener('click',()=>save(async()=>{
   if(enable&&!await chrome.permissions.request(access)){setStatus('Site access declined. Shopping button stays off.');return;}
   const r=await chrome.runtime.sendMessage({widget:enable?'enable':'off'});
   if(!r||r.error)throw Error('Could not change shopping button.');
-  showWidget(r.enabled);
+  showWidget(r.enabled);if(r.enabled)await checkWidget();else $('widget-page-status').textContent='';
   if(!enable&&!signals.learning)await chrome.permissions.remove(access);
   setStatus(r.enabled?'CartWatch button enabled on supported Myntra shopping pages.':'CartWatch shopping button disabled.');
 }));
@@ -293,11 +380,27 @@ function applyTheme(value){
   else document.documentElement.dataset.theme=$('theme').value;
 }
 $('theme').addEventListener('change',async()=>{try{const value=$('theme').value;await chrome.storage.local.set({[themeKey]:value});applyTheme(value);}catch{setStatus('The theme could not be saved.',true);}});
-try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases']);following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
+try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases','eventPlans','merchantFile']);plans=seasons.filter(x=>data.eventPlans?.includes(x));try{feed=parseOffers(data.merchantFile);}catch{feed=[];}following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
 render();
 
 try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify').disabled=true;}
 
 try{await syncSignals('status');}catch{$('views').textContent='Learning status unavailable. Reopen CartWatch.';}
 
-try{const widget=await chrome.runtime.sendMessage({widget:'status'});if(widget&&!widget.error){showWidget(widget.enabled);$('widget-toggle').disabled=false;if(widget.enabled)$('widget-page-status').textContent=({'visible':'Right-side button placed on this page.','unsupported':'Open a supported public Myntra shopping page.','failed':'Button placement failed. Reload Chrome and try again.'})[widget.pageStatus]||'Button status will update on the next visit.';}}catch{}
+async function checkWidget(){
+  const status=$('widget-page-status');
+  try{
+    const widget=await chrome.runtime.sendMessage({widget:'status'});
+    if(!widget||widget.error)throw Error();
+    showWidget(widget.enabled);$('widget-toggle').disabled=false;
+    status.textContent=widget.enabled?({
+      visible:'Visible on the right edge of this tab.',
+      unsupported:'Open a supported www.myntra.com product page. Account and checkout pages are excluded.',
+      blocked:'The button is covered or outside the viewport. Close page overlays, then retry.',
+      failed:'Chrome blocked placement. Check site access for www.myntra.com and reload the product page.',
+      hidden:'Page changed. Check placement again.'
+    })[widget.pageStatus]||'Could not confirm placement. Try a regular tab.':'';
+  }catch{status.textContent='Worker unavailable. Reload CartWatch in chrome://extensions.';}
+}
+$('recheck').addEventListener('click',checkWidget);
+await checkWidget();

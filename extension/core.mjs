@@ -19,7 +19,7 @@ export function record(rows,{url,title,variant,price,target,source='manual',time
   const id=p.id+'|'+v.toLowerCase(), old=rows.find(x=>x.id===id);
   const prior=old?.observations.at(-1), reached=!!prior&&prior.price>target&&price<=target&&price<prior.price;
   const observations=(prior?.price===price&&prior.source===source?old.observations:[...(old?.observations??[]),{price,time,source}]).slice(-40);
-  const row={...p,id,paused:!!old?.paused,bought:!!old?.bought,category:old?.category||"",checked:time,variant:v,title:String(title||'Myntra item').trim().slice(0,120)||'Myntra item',first:old?.first??price,target,observations};
+  const row={...p,id,plan:old?.plan||"",paused:!!old?.paused,bought:!!old?.bought,category:old?.category||"",checked:time,variant:v,title:String(title||'Myntra item').trim().slice(0,120)||'Myntra item',first:old?.first??price,target,observations};
   return {rows:[row,...rows.filter(x=>x.id!==id)].slice(0,60),row,reached};
 }
 

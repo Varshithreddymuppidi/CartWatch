@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CartWatch",
-  "version": "0.10.2",
-  "description": "An opt-in Myntra price panel and exact-variant watchlist.",
+  "version": "0.11.0",
+  "description": "Compare recorded Myntra prices, plan festival shopping and review optional local offer files.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "CartWatch",

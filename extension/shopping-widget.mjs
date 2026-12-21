@@ -2,36 +2,41 @@
 export function shoppingPage(raw){
  try{
   const u=new URL(raw);
-  const path=decodeURI(u.pathname);
-  if(u.origin!=='https://www.myntra.com'||u.username||u.password||/%(?:2f|5c)/i.test(path))return false;
-  if(/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_+ -]|$)/i.test(path))return false;
-  return path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path);
+  if(/%(?:2f|5c)/i.test(u.pathname))return false;const path=decodeURIComponent(u.pathname);
+  if(u.origin!=='https://www.myntra.com'||u.username||u.password||/[%\\]/.test(path))return false;
+  if(/^\/bag(?:\/|$)/i.test(path)||/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|billing|payments?|addresses?|address|auth|myaccount|register|signup|wishlist|password)(?:[\/_+ -]|$)/i.test(path))return false;
+  return path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z+ -]+\/[a-z0-9+_.& -]+\/[a-z0-9+_.& -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path);
  }catch{return false;}
 }
 // Chrome serializes this function for injection. Do not depend on module scope.
 export function paintWidget(enabled){
  const id='cartwatch-shopping-widget';
  const old=document.getElementById(id);
- let path;try{path=decodeURI(location.pathname)}catch{old?.remove();return 'hidden';}
- const safe=location.origin==='https://www.myntra.com'&&!/%(?:2f|5c)/i.test(path)&&
- !/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|bag|billing|payment|address|wishlist|password)(?:[\/_+ -]|$)/i.test(path)&&
- (path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z-]+\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path));
- if(!enabled||!safe){old?.remove();return 'hidden';}
- if(old)return 'visible';
- const host=document.createElement('div');host.id=id;
+ let path;try{path=decodeURIComponent(location.pathname)}catch{if(old?.dataset.cartwatchMounted==='true')old.remove();return 'hidden';}
+ const safe=location.origin==='https://www.myntra.com'&&!location.username&&!location.password&&!/%(?:2f|5c)/i.test(location.pathname)&&!/[%\\]/.test(path)&&
+ !/^\/bag(?:\/|$)/i.test(path)&&!/(?:^|[\/_+ -])(login|signin|account|profile|orders?|checkout|cart|billing|payments?|addresses?|address|auth|myaccount|register|signup|wishlist|password)(?:[\/_+ -]|$)/i.test(path)&&
+ (path==='/'||/^\/(men|women|kids|home-living|beauty|shop|search|[a-z+ -]+\/[a-z0-9+_.& -]+\/[a-z0-9+_.& -]+\/\d{5,}\/buy)\/?$/i.test(path)||/^\/(shirts|tshirts|shoes|jeans|dresses|sneakers|tops|jackets|handbags)\/?$/i.test(path));
+ if(!enabled||!safe){if(old?.dataset.cartwatchMounted==='true')old.remove();return 'hidden';}
+ function placement(node){
+  const box=node.getBoundingClientRect();
+  if(box.width<40||box.height<40||box.left<0||box.right>innerWidth+1||box.top<0||box.bottom>innerHeight)return 'blocked';
+  return document.elementFromPoint(box.right-28,box.top+20)===node?'visible':'blocked';
+ }
+ if(old)return old.dataset.cartwatchMounted==='true'?placement(old):'blocked';
+ const host=document.createElement('div');host.id=id;host.dataset.cartwatchMounted='true';
  // Store no product data on the merchant page. Closed shadow isolates styles.
- host.style.cssText='all:initial!important;position:fixed!important;right:0!important;top:46%!important;transform:translateY(-50%)!important;display:block!important;z-index:2147483600!important';
+ host.style.cssText='all:initial!important;position:fixed!important;right:0!important;top:46%!important;transform:translateY(-50%)!important;display:block!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important';
  const shadow=host.attachShadow({mode:'closed'});
  const button=document.createElement('button');button.type='button';button.textContent='◈  CartWatch';button.setAttribute('aria-label','Open CartWatch shopping assistant');
  button.style.cssText='border:1px solid #b3e48c!important;border-radius:14px 0 0 14px;background:#173c2e;color:#fff;font:750 14px system-ui,sans-serif;box-shadow:0 6px 22px #0004;cursor:pointer;min-height:48px;padding:12px 15px;display:block;margin-left:auto';
  const status=document.createElement('p');status.hidden=true;status.style.cssText='font:13px system-ui;color:#18372d;background:#fff;padding:8px;border-radius:8px;max-width:180px';
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Hide CartWatch on this page');close.style.cssText='display:block;margin:4px 2px 0 auto;border:1px solid #d0ded1;border-radius:99px;background:#fff;color:#173c2e;padding:5px 9px;cursor:pointer;font:700 14px system-ui';
- close.addEventListener('click',e=>{if(e.isTrusted)host.remove()});
+ close.addEventListener('click',e=>{if(e.isTrusted){host.remove();chrome.storage.onChanged.removeListener(onChange)}});
  button.addEventListener('click',async e=>{if(!e.isTrusted)return;try{const r=await chrome.runtime.sendMessage({widget:'open'});if(r?.ok)return;}catch{}status.textContent='Open CartWatch from Chrome’s toolbar.';status.hidden=false;});
  shadow.append(status,button,close);document.documentElement.append(host);
  const onChange=(changes,area)=>{if(area==='local'&&changes.widgetEnabled?.newValue===false){host.remove();chrome.storage.onChanged.removeListener(onChange);}};
  chrome.storage.onChanged.addListener(onChange);
- return 'visible';
+ return placement(host);
 }
 export function recordedDealCount(rows,now=Date.now()){
  if(!Array.isArray(rows))return 0;

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CartWatch</title><link rel="stylesheet" href="style.css"></head><body><main>
 <header><div class="brand-mark" aria-hidden="true"><img src="logo.svg" alt="" width="42" height="42"></div><div><strong class="brand">CartWatch</strong><small>SHOPPING COMPANION</small></div><img class="sketch" src="receipt.svg" alt="" aria-hidden="true"><button id="demo" class="quiet" type="button">Try demo</button></header>
-<nav class="tabs" aria-label="CartWatch views"><button class="tab" id="tab-watchlist" data-view="watchlist" type="button" aria-pressed="true">Watchlist</button><button class="tab" id="tab-interests" aria-pressed="false" type="button">For you</button><button class="tab" id="tab-settings" data-view="settings" type="button" aria-pressed="false">Settings</button></nav>
+<nav class="tabs" aria-label="CartWatch views"><button class="tab" id="tab-watchlist" data-view="watchlist" type="button" aria-pressed="true">Watchlist</button><button class="tab" id="tab-interests" aria-pressed="false" type="button">Deals</button><button class="tab" id="tab-settings" data-view="settings" type="button" aria-pressed="false">Settings</button></nav>
 <p id="mode" class="notice" hidden>Demo · Fictional products and prices</p>
 <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
 <section id="view-watchlist" aria-label="Watchlist">
@@ -15,19 +15,32 @@
 <div class="line"><label>Observed price (₹)<input id="price" inputmode="decimal" required placeholder="2,499"></label><label>Target price (₹)<input id="target" inputmode="decimal" required placeholder="2,100"></label></div>
 <button class="primary wide" id="save" type="submit">Save to watchlist</button></form>
 </section>
-<section id="view-interests" aria-label="Interests" hidden>
-<div class="page-heading"><span class="label">PERSONAL · ON THIS DEVICE</span><h1>For you</h1><p>Your followed, purchased and recently viewed types help prioritise recorded price drops.</p></div>
+<section id="view-interests" aria-label="Deals" hidden>
+<div class="festival">
+  <div><span class="label">INDIA · FESTIVAL PLANNER</span><h1>Diwali &amp; beyond</h1><p>Follow an event to prioritise tagged drops. Plans don’t confirm a sale.</p></div>
+  <img src="diya.svg" alt="">
+</div>
+<div id="plans" role="group" aria-label="Follow events"></div>
+<div class="section"><h2>Price drops</h2><span id="match-total" class="fine"></span></div>
+<div class="deal-filters"><select id="store-choice" aria-label="Store"><option value="">All stores</option></select><select id="type-choice" aria-label="Category"><option value="">All types</option></select><select id="event-choice" aria-label="Event"><option value="">All events</option></select></div>
+<p id="feed-state" class="fine"></p>
+<div id="offer-list"></div>
+<details class="card"><summary>Import store offers</summary>
+<p class="fine">Choose an authorised merchant export in CartWatch JSON format. This replaces local offers only. Prices and event labels are unverified. No alerts from files.</p>
+<label class="consent"><input id="offer-consent" type="checkbox"> I have permission to use this file.</label>
+<input id="offer-file" aria-label="Offer JSON" type="file" accept=".json,application/json" disabled>
+<button class="secondary" id="clear-offers" hidden>Clear offers</button><p class="fine" id="offer-status" role="status"></p></details>
 <details class="card"><summary>Manage interests</summary><div id="follows" role="group" aria-label="Follow categories"></div></details>
 <div class="card"><h2>Your shopping profile</h2><p class="meta">Derived on this device from purchases you confirm and counts you voluntarily import.</p><div id="purchase-profile"></div><details class="import-details"><summary>Import previous purchases</summary><p class="meta">Choose a small CSV listing completed purchase types and quantities from any store. Only aggregate counts are saved locally; importing replaces the previous import. No login, addresses, payment details or order IDs.</p><p class="fine">Header: product_type,quantity. Example: Running shoes,3. Exclude cancelled and returned items. <a href="type-counts-template.csv" download>Sample CSV template</a>.</p><label class="secondary import-file">Import counts<input id="history-file" type="file" accept=".csv,text/csv" aria-label="Import purchase type counts"></label><button id="clear-import" type="button" class="quiet" hidden>Clear imported counts</button><p id="import-status" class="fine" aria-live="polite"></p></details></div>
-<div class="card"><h2>Category deal preview</h2><p class="meta">Fictional offers only. No live merchant feed connected. See how a discount could match your confirmed purchases or followed types.</p><button type="button" id="sample-deals" class="secondary">Preview sample deals</button><div id="sample-deal-results" aria-live="polite"></div></div>
-<div class="card"><h2>Price drops at target</h2><p class="meta">Latest two distinct prices for each active variant. Followed types first, then confirmed purchases, then recently viewed types.</p><div id="digest"></div></div>
+<details class="card"><summary>Fictional demo</summary><p class="meta">Fictional offers only. No live merchant feed connected. See how a discount could match your confirmed purchases or followed types.</p><button type="button" id="sample-deals" class="secondary">Preview sample deals</button><div id="sample-deal-results" aria-live="polite"></div></details>
+<details class="card"><summary>Personalised target matches</summary><p class="meta">Latest two distinct prices for each active variant. Followed types first, then confirmed purchases, then recently viewed types.</p><div id="digest"></div></details>
 <details class="card"><summary>Optional browsing-based learning</summary><h2>Recently viewed</h2><p class="meta">Optional. On new active Myntra page loads, CartWatch checks the URL for supported product types. Chrome asks for access to www.myntra.com. Only the category and last day seen are saved locally. Views expire after 30 days and clear on next use. No visit links or automatic order/history access. Turning this off clears views.</p>
 <p id="views"></p><div class="line"><button type="button" id="learn" class="secondary" disabled>Enable learning</button><button type="button" id="clear" hidden>Clear views</button></div></details>
 <div class="card"><h2>Confirmed purchases</h2><p class="meta">Mark a saved variant as bought to pause tracking. Visits never count as purchases.</p><div id="purchases"></div></div>
 </section>
 <section id="view-settings" aria-label="Settings" hidden><div class="page-heading"><span class="label">PREFERENCES</span><h1>Settings</h1><p>Your watchlist stays on this device.</p></div>
 <div class="settings-card"><div class="setting-row"><div><h2>Appearance</h2><p>Choose your own theme or follow your device.</p></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-<div class="setting-row"><div><h2>Shopping button</h2><p>Show CartWatch on supported public Myntra shopping pages. Separate opt-in; does not enable learning.</p><p id="widget-page-status" class="fine" aria-live="polite"></p></div><button id="widget-toggle" class="secondary" type="button" aria-pressed="false" disabled>Off</button></div>
+<div class="setting-row"><div><h2>Shopping button</h2><p>Show CartWatch on supported public Myntra shopping pages. Separate opt-in; does not enable learning.</p><p id="widget-page-status" class="fine" aria-live="polite"></p><button class="quiet" id="recheck" hidden>Check placement</button></div><button id="widget-toggle" class="secondary" type="button" aria-pressed="false" disabled>Off</button></div>
 <div class="setting-row"><div><h2>Desktop alerts</h2><p>Only when a price you save drops to or below your target. No automatic checks.</p></div><button id="notify" aria-label="Desktop alerts" aria-pressed="false" type="button" class="secondary">Off</button></div></div></section>
 <footer><span>Local data</span><span aria-hidden="true">·</span><span>No background checks</span></footer>
 </main><script type="module" src="popup.mjs"></script></body></html>

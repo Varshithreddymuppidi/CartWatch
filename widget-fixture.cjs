@@ -13,6 +13,13 @@ const c=require('@sparticuz/chromium'),{chromium}=require('playwright-core'),a=r
  await p.screenshot({path:'widget.png'});
  await p.evaluate(()=>callbacks.forEach(cb=>cb({widgetEnabled:{newValue:false}},'local')));
  a.equal(await p.locator('#cartwatch-shopping-widget').count(),0);
+ await p.goto('https://www.myntra.com/handbags/test+brand/shoulder-bag/12345678/buy');
+ a.equal(await p.evaluate(paintWidget,true),'visible');
+ await p.evaluate(()=>{document.getElementById('cartwatch-shopping-widget').style.setProperty('display','none','important')});
+ a.equal(await p.evaluate(paintWidget,true),'blocked');
+ for(const path of ['bag','checkout','billing','payments','profile','orders']){
+   await p.goto('https://www.myntra.com/'+path);a.equal(await p.evaluate(paintWidget,true),'hidden');
+ }
  await p.goto('https://www.myntra.com/orders');a.equal(await p.evaluate(paintWidget,true),'hidden');
  a.equal(await p.locator('#cartwatch-shopping-widget').count(),0);
  console.log('Widget fixture passed (synthetic page, mocked Chrome APIs).');

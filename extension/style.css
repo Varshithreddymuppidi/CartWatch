@@ -68,3 +68,29 @@ header small,header button{white-space:nowrap}header .sketch{flex:0 1 100px}head
 #views{font-weight:650;color:var(--graph)}
 
 .import-details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.import-file{display:block;font-weight:650;margin:8px 0}.import-file input{display:block;max-width:100%;margin-top:4px}.card summary{font-weight:700;cursor:pointer}.card summary+div{margin-top:8px}
+.festival{background:linear-gradient(125deg,#102e28,#165542);color:#fff9e9;border-radius:19px;display:flex;align-items:center;padding:13px 10px 13px 16px}
+.festival img{width:39%;min-width:0}
+.festival .label{color:#f8d78e;letter-spacing:.09em}
+.festival h1{font-size:24px;line-height:1.09;letter-spacing:-.045em;margin:5px 0}
+.festival p{color:#d7f3df;font-size:12px;margin:5px 0}
+#plans{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 14px}
+#plans .chip{font-size:12px;padding:4px 8px}
+#plans [aria-pressed=true]{background:#b7f56d;color:#102e28}
+.deal-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.deal-filters select{width:100%;font-size:12px;padding:6px 3px}
+#match-total{margin-left:auto}
+#feed-state{font-size:12px;margin:8px 0 11px}
+.offer h2{margin:10px 0 0;overflow-wrap:anywhere}
+.deal-price{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.deal-price strong{font-size:24px;letter-spacing:-.04em}
+.offer .fine{margin:3px 0}
+.offer .actions{margin-top:10px;justify-content:space-between}
+#view-interests details.card{padding:10px 13px}
+#view-interests summary{padding:4px 0}
+.consent{display:flex;align-items:center;gap:8px;font-size:13px}
+.consent input{width:19px;min-height:19px;margin:0}
+#offer-file{font-size:12px;margin:8px 0}
+@media(max-width:359px){.festival h1{font-size:21px}.festival img{width:33%}.deal-filters{gap:3px}.deal-filters select{font-size:11px}}
+
+.discount-strip{border-radius:9px;background:var(--fill);color:var(--graph);padding:7px 9px;margin-top:9px;font-size:13px;font-weight:700}
+.controls select:last-child{flex:1 0 115px}

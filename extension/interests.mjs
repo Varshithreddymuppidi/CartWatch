@@ -13,9 +13,9 @@ export function category(raw){
   try{
     const u=new URL(raw);
     if(u.origin!=='https://www.myntra.com'||u.username||u.password)return '';
-    const path=decodeURI(u.pathname);
+    if(/%(?:2f|5c)/i.test(u.pathname))return '';const path=decodeURIComponent(u.pathname);
     if(/%(?:2f|5c)/i.test(path))return '';
-    const match=path.match(/^\/([a-z-]+)\/[a-z0-9+_% -]+\/[a-z0-9+_% -]+\/\d{5,}\/buy\/?$/i);
+    const match=path.match(/^\/([a-z-]+)\/[a-z0-9+_.& -]+\/[a-z0-9+_.& -]+\/\d{5,}\/buy\/?$/i);
     if(!match||/\b(login|account|cart|checkout|payment|payments|billing|orders?|address|profile|wishlist|password)\b/i.test(path))return '';
     const segment=match[1].toLowerCase().replace(/-/g,'');
     return categories.find(k=>groups[k].split(' ').some(x=>segment===x||
@@ -47,7 +47,7 @@ export function digest(rows,follows,views){
     const group=row.category||category(row.url);
     const purchaseCount=bought.get(group)||0;
     const rank=follows.includes(group)?3:purchaseCount?2:Object.hasOwn(views,group)?1:0;
-    if(!rank||row.paused||!prev||last.price>=prev.price||last.price>row.target)return [];
+    if(!rank||row.paused||row.bought||!prev||last.price>=prev.price||last.price>row.target)return [];
     return [{row,group,rank,purchaseCount,drop:prev.price-last.price,last}];
   }).sort((a,b)=>b.rank-a.rank||b.purchaseCount-a.purchaseCount||b.drop-a.drop||b.last.time-a.last.time);
 }
