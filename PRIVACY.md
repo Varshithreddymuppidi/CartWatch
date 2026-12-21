@@ -1,6 +1,6 @@
-# CartWatch v0.12.0 · Draft privacy notice
+# CartWatch v0.13.0 · Draft privacy notice
 
-CartWatch uses Chrome local extension storage in the current browser profile. People sharing a profile share the same watchlist, follows and preferences. Use different profiles for separate lists.
+CartWatch uses Chrome local extension storage in the current browser profile. People sharing a profile share the same watchlist, follows and preferences. Use different profiles for separate lists. The animation preference stays in this profile.
 
 **Manual watchlist.** You choose the product link, name, size and colour, prices, target, product type and purchase label. We keep the product path without query strings, timestamps, saved observations and preferences. The watchlist is limited to 60 variants with up to 40 recent distinct observations each. Older rows may be displaced. Remove a row to delete it and its purchase label. Undo bought clears only that label. The shopping profile and recommendation rank are derived from your explicitly confirmed purchase labels; distinct product counts are computed locally rather than stored separately. Undoing a purchase label or removing a row updates these recommendations. No automatic order imports.
 

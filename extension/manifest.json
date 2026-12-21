@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CartWatch",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Compare recorded Myntra prices, plan festival shopping and review optional local offer files.",
   "action": {
     "default_popup": "popup.html",

@@ -1,0 +1,93 @@
+/* Keep the controls stationary. Animate the selection, illustrations and data. */
+:root{--ease:cubic-bezier(.2,.8,.23,1);--lime:#b7f56d;--pine:#102e28}
+body{font-variant-numeric:tabular-nums}
+header{padding-bottom:12px}
+.brand{letter-spacing:-.045em}
+.brand-mark{transform-origin:50% 35%}
+.tabs{isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:16px;background:var(--pine)}
+.tabs:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:12px;background:var(--lime);z-index:-1}
+.tabs:has(#tab-interests[aria-pressed=true]):before{transform:translateX(100%)}
+.tabs:has(#tab-settings[aria-pressed=true]):before{transform:translateX(200%)}
+.tabs .tab{color:#f3f9ed;min-height:37px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px}
+.tabs .tab[aria-pressed=true]{background:transparent;border-color:transparent;color:var(--pine)}
+.tab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .tab:focus-visible{outline:2px solid white;outline-offset:1px}
+#dashboard{background:var(--paper);border:1px solid var(--line);font-size:13px;min-height:36px;padding:7px 12px}
+#dashboard span{font-family:system-ui}
+.hero{background:radial-gradient(ellipse at 75% 70%,#1a5241,transparent 62%),var(--pine);gap:0;padding:19px 15px;border-radius:22px}
+.hero .label{color:var(--lime)}
+.hero-copy{flex:1;min-width:0}
+.hero h1{font-size:clamp(25px,7.3vw,35px);line-height:1.06;margin:7px 0 9px}
+.hero h1 em{color:var(--lime);font-weight:650}
+.hero p{font-size:12px;line-height:1.5}
+.hero-art{width:53%;flex:none;overflow:visible;margin-right:-5px}
+.dashboard .hero-art{max-width:355px}
+.dashboard .hero-copy{max-width:300px}
+.dashboard .hero p{font-size:14px;max-width:270px}
+.welcome{grid-template-columns:1.6fr 1fr}
+.welcome .primary{background:var(--lime);color:var(--pine);border-color:var(--lime)}
+.welcome button{border-radius:14px;min-height:46px}
+#button-help{border:0;background:transparent;color:var(--muted);font-weight:600}
+.card,.settings-card,form,.empty{border-radius:18px;box-shadow:0 3px 12px var(--shadow)}
+.card-title,.deal-price strong,.section h2{letter-spacing:-.025em}
+.card-head .identity{display:flex;align-items:center;gap:10px;min-width:0}
+.identity>div{min-width:0}
+.category-icon{display:block;flex:none;width:44px;height:44px;padding:5px;border-radius:13px;background:#d9f5e6}
+.category-icon[data-group=Tops]{background:#e6f6c8}
+.category-icon[data-group=Bags]{background:#ffecd4}
+.offer .category-icon{width:35px;height:35px;padding:4px;border-radius:10px}
+.card .badge.hit{background:#d4f8b1;color:#123e2c;border-color:#b8e99c}
+.trend{background:linear-gradient(180deg,var(--paper),var(--fill));padding-block:5px}
+#status:not(.error){border-left:4px solid var(--accent)}
+#mode{background:#fff2cf;color:#513d11;border-color:#ecd197}
+#plans .chip[aria-pressed=true],#follows .chip[aria-pressed=true]{background:var(--lime);color:var(--pine);border-color:#759e46}
+details.card>summary{list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary:before{content:"";width:7px;height:7px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:3px}
+details.card[open]>summary:before{transform:rotate(45deg)}
+#order-summary{margin-left:auto;text-align:right}
+.setting-row select{max-width:45%}
+@media(max-width:370px){
+ .tabs .tab{gap:4px;font-size:12px}
+ .tab svg{width:13px;height:13px}
+ .hero{padding:14px 11px}
+ .hero-art{width:48%}
+ .category-icon{width:36px;height:36px}
+ .card-head .identity{gap:6px}
+ .offer .category-icon{display:none}
+ .order-panel summary{font-size:13px}
+}
+@media(max-width:315px){.tab svg{display:none}}
+@keyframes arrive{from{opacity:.35;transform:translateY(7px)}}
+@keyframes sweep{from{transform:rotate(-102deg);opacity:.2}to{transform:rotate(0);opacity:1}}
+@keyframes lift{0%{transform:translateY(12px);opacity:.1}68%{transform:translateY(-3px)}100%{transform:translateY(0);opacity:1}}
+@keyframes glint{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fillUp{from{opacity:0}}
+@keyframes confirm{0%{transform:scale(.82);opacity:.4}65%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes tilt{0%{transform:rotate(-14deg)}60%{transform:rotate(6deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]){
+  .tabs:before{transition:transform .26s var(--ease)}
+  .tab[aria-pressed=true] svg{animation:confirm .32s var(--ease)}
+  button:not(.tab),a,select{transition:transform .16s var(--ease),box-shadow .2s,border-color .2s}
+  button:not(.tab):active,a:active{transform:scale(.97)}
+  .brand-mark{animation:tilt .48s var(--ease)}
+  main>section:not([hidden]){animation:arrive .21s var(--ease)}
+  #status:not([hidden]),details[open]>:not(summary){animation:arrive .21s var(--ease)}
+  summary:before{transition:transform .2s var(--ease)}
+  .hero-art .scan{transform-origin:151px 139px;animation:sweep 1.05s var(--ease) both}
+  .hero-art .shirt,.hero-art .shoe{animation:lift .6s var(--ease) both}
+  .hero-art .shoe{animation-delay:.11s}
+  .hero-art .spark{transform-box:fill-box;transform-origin:center;animation:glint .6s .55s var(--ease)}
+  #items article:nth-child(-n+4){animation:arrive .24s var(--ease) backwards}
+  #items article:nth-child(2){animation-delay:.04s}
+  .trend polyline{stroke-dasharray:1;animation:trace .68s .06s var(--ease) both}
+  .trend polygon{animation:fillUp .48s .18s backwards}
+  .trend circle{transform-box:fill-box;transform-origin:center;animation:confirm .28s .55s var(--ease) backwards}
+  .badge.hit,.chip[aria-pressed=true]{animation:confirm .24s var(--ease)}
+  .category-icon{transition:transform .25s var(--ease)}
+  article:hover .category-icon{transform:rotate(-5deg) scale(1.06)}
+  .primary:hover,.view-deal:hover{box-shadow:0 4px 10px var(--shadow);transform:translateY(-1px)}
+  .festival img{animation:lift .48s var(--ease)}
+ }
+}

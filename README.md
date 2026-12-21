@@ -1,4 +1,9 @@
-# CartWatch v0.12.0
+# CartWatch v0.13.0
+
+The illustrated welcome screen introduces the price watch. Try demo to see the chart draw using fictional prices. Settings → Animations follows the device’s reduced-motion preference by default. Choose Off to disable motion in CartWatch.
+
+Run `node motion-fixture.cjs` with playwright-core and @sparticuz/chromium to check animation playback, saved preferences and reduced motion with simulated Chrome APIs.
+
 [Android 0.2 source and build instructions](android/README.md) · [Android test report](android/TESTS.md)
 
 Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.

@@ -19,6 +19,14 @@ const el=(tag,s,c)=>{const e=document.createElement(tag);e.textContent=s;if(c)e.
 let widgetOn=false,imported={},following=[],signals={learning:false,views:{}};
 const groupOf=r=>r.category||category(r.url)||'Unclassified';
 const stamp=r=>'Last checked by you · '+new Date(r.checked??r.observations.at(-1).time).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function identity(group,content){
+  const wrap=el('div','','identity');
+  const art=el('img','','category-icon');
+  art.alt='';art.setAttribute('data-group',group);
+  art.src=['Tops','Bags','Footwear'].includes(group)?group+'.svg':'logo.svg';
+  wrap.append(art,content);
+  return wrap;
+}
 function control(title,run,style='quiet'){
   const button=el('button',title,style);
   button.type='button';button.addEventListener('click',run);return button;
@@ -136,7 +144,7 @@ function drawDeals(){
     const {row,store,group,title,variant,checked,amount,percent,before,price,event,ends,url}=item;
     const single=item.tier?count===1:matches.length-count===1;
     const card=el('article','',single?'card offer solo':'card offer'),top=el('div','','card-head');
-    top.append(el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label'));
+    top.append(identity(group,el('span',[store,group,event&&row?'Plan · '+event:event].filter(Boolean).join(' · '),'label')));
     const money=el('div','','deal-price');
     money.append(el('strong',rupees(price)),el('span','Down '+rupees(amount),'down'),el('span',percent+' lower','badge hit'));
     card.append(top);if(item.reason)card.append(el('p',item.reason,'match-reason'));
@@ -298,7 +306,7 @@ function render(){
   }
   for(const r of all){
     const stats=summarize(r), diff=stats.difference, card=el('article','','card');
-    const head=el('div','','card-head'),label=el('div','');label.append(el('strong',r.title,'card-title'),el('p',r.variant,'meta'));head.append(label,el('span',r.paused?'Paused':stats.targetReached?'At target':'Watching',!r.paused&&stats.targetReached?'badge hit':'badge'));card.append(head);
+    const head=el('div','','card-head'),label=el('div','');label.append(el('strong',r.title,'card-title'),el('p',r.variant,'meta'));head.append(identity(groupOf(r),label),el('span',r.paused?'Paused':stats.targetReached?'At target':'Watching',!r.paused&&stats.targetReached?'badge hit':'badge'));card.append(head);
     const prices=el('div','','prices');prices.append(metric('Latest',stats.latest),metric('Lowest',stats.low),metric('Target',r.target));card.append(prices);
     const reduction=savings(r.observations.at(-2)?.price,stats.latest);
     if(reduction)card.append(el('div',reduction.percent+' lower · Down '+rupees(reduction.amount)+' from '+rupees(r.observations.at(-2).price),'discount-strip'));
@@ -321,7 +329,7 @@ function render(){
       const [cx,cy]=points.at(-1);
       svg.append(draw('polygon',{points:'4,52 '+curve+' 296,52',fill:'currentColor',opacity:0.09}),
         draw('line',{x1:2,x2:298,y1:y(r.target),y2:y(r.target),stroke:'var(--guide)','stroke-dasharray':'5 4','stroke-width':1.6}),
-        draw('polyline',{points:curve,fill:'none','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}),
+        draw('polyline',{pathLength:1,points:curve,fill:'none','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}),
         draw('circle',{cx,cy,r:4,fill:'currentColor'}));
       const key=el('div','','legend');
       const date=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
@@ -421,13 +429,23 @@ $('shelf').addEventListener('click',async()=>{try{
   const [{result:state}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:paintShelf,args:[{origin:u.origin,path:u.pathname.replace(/[/]$/,''),title:result.title||'Myntra product',current:n?'Page shows '+rupees(n)+' · verify variant':'No clear page price detected',rows:related}]});
   setStatus(state==='visible'?'Price panel opened on the product page.':state==='hidden'?'Price panel closed.':'Page changed; retry from the product tab.');
 }catch(e){setStatus(e.message||'Could not open the panel.');}});
+function applyMotion(value){
+  const choice=value==='off'?'off':'system';
+  document.documentElement.dataset.motion=choice;
+  $('motion').value=choice;
+}
+$('motion').addEventListener('change',async()=>{
+  const next=$('motion').value;
+  try{await chrome.storage.local.set({motion:next});applyMotion(next);}
+  catch{applyMotion(document.documentElement.dataset.motion);setStatus('Could not save motion preference.',true);}
+});
 function applyTheme(value){
   $('theme').value=['light','dark'].includes(value)?value:'system';
   if($('theme').value==='system')delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme=$('theme').value;
 }
 $('theme').addEventListener('change',async()=>{try{const value=$('theme').value;await chrome.storage.local.set({[themeKey]:value});applyTheme(value);}catch{setStatus('The theme could not be saved.',true);}});
-try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases','eventPlans','merchantFile','orderTypes']);scanned=cleanImported(data.orderTypes);plans=seasons.filter(x=>data.eventPlans?.includes(x));try{feed=parseOffers(data.merchantFile);}catch{feed=[];}following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
+try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases','eventPlans','merchantFile','orderTypes','motion']);applyMotion(data.motion);scanned=cleanImported(data.orderTypes);plans=seasons.filter(x=>data.eventPlans?.includes(x));try{feed=parseOffers(data.merchantFile);}catch{feed=[];}following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
 render();
 
 try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify').disabled=true;}
@@ -474,6 +492,7 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
   if(changes.eventPlans)plans=changes.eventPlans.newValue??[];
   if(changes.following)following=changes.following.newValue??[];
   if(changes.merchantFile)feed=changes.merchantFile.newValue??[];
+  if(changes.motion)applyMotion(changes.motion.newValue);
   if(changes[themeKey])applyTheme(changes[themeKey].newValue);
   if(changes.orderTypes||changes.importedPurchases||changes[db]||changes.eventPlans||changes.following||changes.merchantFile)render();
 });

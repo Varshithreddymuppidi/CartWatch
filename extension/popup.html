@@ -1,11 +1,35 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CartWatch</title><link rel="stylesheet" href="style.css"></head><body><main>
+<!doctype html><html lang="en" data-motion="off"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CartWatch</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="polish.css"></head><body><main>
 <header><div class="brand-mark" aria-hidden="true"><img src="logo.svg" alt="" width="42" height="42"></div><div><strong class="brand">CartWatch</strong><small>SHOPPING COMPANION</small></div><img class="sketch" src="receipt.svg" alt="" aria-hidden="true"><button id="demo" class="quiet" type="button">Try demo</button></header>
-<nav class="tabs" aria-label="CartWatch views"><button class="tab" id="tab-watchlist" data-view="watchlist" type="button" aria-pressed="true">Watchlist</button><button class="tab" id="tab-interests" aria-pressed="false" type="button">Deals</button><button class="tab" id="tab-settings" data-view="settings" type="button" aria-pressed="false">Settings</button></nav>
-<a id="dashboard" href="popup.html?dashboard=1" target="_blank" rel="noopener noreferrer">Open CartWatch full dashboard <span aria-hidden="true">↗</span></a>
+<nav class="tabs" aria-label="CartWatch views"><button class="tab" id="tab-watchlist" data-view="watchlist" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 3 7 3H17Q19 3 19 5V21L12 16L5 21Z"/></svg>Watchlist</button><button class="tab" id="tab-interests" aria-pressed="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H13L22 13L13 22L3 12Z M8 8A1 1 0 1 0 8.01 8"/></svg>Deals</button><button class="tab" id="tab-settings" data-view="settings" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H6 M12 7H21 M3 17H12 M18 17H21 M6 7A3 3 0 1 0 12 7A3 3 0 1 0 6 7 M12 17A3 3 0 1 0 18 17A3 3 0 1 0 12 17"/></svg>Settings</button></nav>
+<a id="dashboard" href="popup.html?dashboard=1" target="_blank" rel="noopener noreferrer">Open CartWatch full dashboard <span aria-hidden="true">↗︎</span></a>
 <p id="mode" class="notice" hidden>Demo · Fictional products and prices</p>
 <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
 <section id="view-watchlist" aria-label="Watchlist">
-  <div class="hero" id="hero"><div class="hero-copy"><span class="label">YOUR PRICE WATCH</span><h1>Wait for<br>your price.</h1><p>Save a Myntra price and set your target. Compare on your next visit.</p></div><img src="market-art.svg" alt="" width="135" height="115"></div>
+  <div class="hero" id="hero"><div class="hero-copy"><span class="label">YOUR PRICE WATCH</span><h1>Your price,<br><em>in sight.</em></h1><p>Save a Myntra item. Set your target and compare prices when you return.</p></div><svg aria-hidden="true" class="hero-art" viewBox="0 0 302 158"><path d="M26 139 A125 125 0 0 1 276 139 M54 139 A97 97 0 0 1 248 139 M82 139 A69 69 0 0 1 220 139 M110 139 A41 41 0 0 1 192 139" fill="none" stroke="#25634F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="scan"><path d="M151 139 L211 29 Q250 50 265 92Z" fill="#194D3D" />
+<path d="M151 139 L246 57 M208 28 Q237 42 256 72 M219 70 Q236 86 242 106" fill="none" stroke="#80D880" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g><path d="M243 57 A3 3 0 1 1 249 57 A3 3 0 1 1 243 57 M205 97 A4 4 0 1 1 213 97 A4 4 0 1 1 205 97 M99 54 A3 3 0 1 1 105 54 A3 3 0 1 1 99 54" fill="#B7F56D" />
+<path d="M12 132 A139 20 0 1 1 290 132 A139 20 0 1 1 12 132" fill="#19463A" stroke="#A1F87D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 132 A112 14 0 1 1 263 132 A112 14 0 1 1 39 132" fill="none" stroke="#329469" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 147 L192 116 M134 151 L163 114 M218 148 L136 115 M39 130 H263" fill="none" stroke="#329469" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 51 Q156 35 162 50 L164 58" fill="none" stroke="#C8FF99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149 60 L158 50 L170 54 L177 74 L158 81Z" fill="#B7F56D" />
+<path d="M160 57 L163 56 L164 60 L161 61Z" fill="#102E28" />
+<path class="spark" d="M280 74 Q280 84 290 84 Q280 84 280 94 Q280 84 270 84 Q280 84 280 74 M24 58 H36 M30 52 V64" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g class="shirt"><g transform="translate(91 76) rotate(-12) scale(1.2) translate(-50 -50)"><path d="M21 19 L34 13 Q50 21 66 13 L80 19 L96 39 L80 51 L74 43 L74 88 Q50 93 26 88 L26 43 L20 51 L4 39Z" fill="#235F4C" />
+<path d="M21 19 L34 13 L46 34 L47 87 L28 87 L26 43 L20 51 L4 39Z" fill="#35816A" />
+<path d="M25 27 L26 44 L21 50 L6 39 M73 27 L74 44 M30 83 Q51 87 71 83" fill="none" stroke="#163E37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 13 Q50 18 65 13 L50 31Z" fill="#102E28" />
+<path d="M35 13 L50 31 L38 37 L30 18 Z M65 13 L50 31 L62 37 L70 18Z" fill="#9AE7B5" />
+<path d="M49 31 L49 54 H53 V31Z" fill="#164939" />
+<path d="M50 38 H52 M50 46 H52 M58 43 H68" fill="none" stroke="#D6F9B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 38 L20 47 M92 38 L80 47" fill="none" stroke="#74CCA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="shoe"><g transform="translate(200 99) rotate(6) scale(1.2) translate(-50 -50)"><path d="M5 69 Q5 64 17 61 Q35 57 51 29 L61 24 Q70 43 81 28 L87 25 L94 57 Q97 75 81 77 L26 83 Q4 84 5 69Z" fill="#FFF4DA" stroke="#20473A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 67 Q22 77 52 63 L93 53 L95 64 Q97 74 82 77 L27 83 Q4 84 5 72Z" fill="#FFFFFF" stroke="#397260" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 74 Q28 83 57 70 L91 63 Q95 72 81 75 L31 82 Q8 85 5 74Z" fill="#D5C3A2" />
+<path d="M60 26 Q70 42 81 28 L87 25 L92 47 Q83 39 75 47 L55 60 Q38 67 30 57 Q44 59 57 47 L68 39Z" fill="#206550" />
+<path d="M8 66 Q20 56 36 61 L27 68Z M83 48 L93 45 L94 54 L74 58Z" fill="#82C99D" />
+<path d="M51 34 L60 39 M46 40 L55 45 M41 46 L50 51 M36 52 L44 56" fill="none" stroke="#163C34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31 76 L33 79 M42 74 L44 77 M54 70 L56 73 M66 67 L68 70" fill="none" stroke="#997E5F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+</div>
   <div class="section" id="section"><h2>Saved items</h2><button class="primary compact" id="add" type="button">Track a product</button></div>
   <div class="filters" id="filters" role="group" aria-label="Filter watchlist" hidden><button class="chip" id="all" aria-pressed="true" type="button">All items</button><button class="chip" id="hits" aria-pressed="false" type="button">At target</button><img class="sketch" src="tag.svg" alt="" aria-hidden="true"></div>
   <div id="items"></div>
@@ -51,6 +75,7 @@
 </section>
 <section id="view-settings" aria-label="Settings" hidden><div class="page-heading"><span class="label">PREFERENCES</span><h1>Settings</h1><p>Your watchlist stays on this device.</p></div>
 <div class="settings-card"><div class="setting-row"><div><h2>Appearance</h2><p>Choose your own theme or follow your device.</p></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<div class="setting-row"><div><h2>Animations</h2><p>Follow your device’s motion preference or turn animations off.</p></div><select id="motion" aria-label="Animations"><option value="system">System</option><option value="off">Off</option></select></div>
 <div class="setting-row"><div><h2>Shopping button</h2><p>Show CartWatch on supported public Myntra shopping pages. Separate opt-in; does not enable learning.</p><p id="widget-page-status" class="fine" aria-live="polite"></p><button class="quiet" id="recheck" hidden>Check placement</button></div><button id="widget-toggle" class="secondary" type="button" aria-pressed="false" disabled>Off</button></div>
 <div class="setting-row"><div><h2>Desktop alerts</h2><p>Only when a price you save drops to or below your target. No automatic checks.</p></div><button id="notify" aria-label="Desktop alerts" aria-pressed="false" type="button" class="secondary">Off</button></div></div></section>
 <footer><span>Local data</span><span aria-hidden="true">·</span><span>No background checks</span></footer>
