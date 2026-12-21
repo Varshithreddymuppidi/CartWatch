@@ -66,3 +66,5 @@ header small,header button{white-space:nowrap}header .sketch{flex:0 1 100px}head
 .result strong{color:var(--graph)}
 .controls select,.controls button{padding-inline:7px;max-width:100%}
 #views{font-weight:650;color:var(--graph)}
+
+.import-details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.import-file{display:block;font-weight:650;margin:8px 0}.import-file input{display:block;max-width:100%;margin-top:4px}.card summary{font-weight:700;cursor:pointer}.card summary+div{margin-top:8px}

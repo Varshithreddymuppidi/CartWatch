@@ -1,3 +1,4 @@
+import {parseHistory,cleanImported,mergedProfile} from './purchase-import.mjs';
 import {matchDeals,previewOffers,purchaseTypes} from './deal-engine.mjs';
 import {access,categories,category,digest} from './interests.mjs';
 import {rupees,listing,paise,record,summarize,chartPoints} from './core.mjs';
@@ -13,7 +14,7 @@ const sample1=[2499,2350,2399,2299,2199,2260,2069].reduce((list,price,i)=>record
 }).rows,[]);
 const sample=record(sample1,{url:sampleURL.replace('12345678','12345679'),title:'Weekend Canvas',variant:'UK 8 · cream',price:189900,target:160000,source:'demo'}).rows.reverse();
 const el=(tag,s,c)=>{const e=document.createElement(tag);e.textContent=s;if(c)e.className=c;return e;};
-let following=[],signals={learning:false,views:{}};
+let widgetOn=false,imported={},following=[],signals={learning:false,views:{}};
 const groupOf=r=>r.category||category(r.url)||'Unclassified';
 const stamp=r=>'Last checked by you · '+new Date(r.checked??r.observations.at(-1).time).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 function control(title,run,style='quiet'){
@@ -41,12 +42,13 @@ function manage(r){
 }
 $('sample-deals').addEventListener('click',()=>{
   const result=$('sample-deal-results');result.replaceChildren();
-  const matches=matchDeals(previewOffers(),{rows,follows:following});
+  const matches=matchDeals(previewOffers(),{rows,follows:following,imported});
   if(!matches.length)result.append(el('p','No sample matches. Follow Tops, Footwear or Bags, or mark a matching purchase.','fine'));
   for(const offer of matches)result.append(el('div','DEMO · '+offer.title+' · '+offer.discount+'% off reference price · '+offer.reason,'result'));
 });
 function drawInterests(){
   $('sample-deal-results').replaceChildren();
+  $('clear-import').hidden=Object.keys(imported).length===0;
   const picks=$('follows');picks.replaceChildren();
   for(const group of categories){
     const on=following.includes(group);
@@ -59,7 +61,7 @@ function drawInterests(){
   }
   const list=$('digest'),buys=$('purchases');list.replaceChildren();buys.replaceChildren();
   const profile=$('purchase-profile');profile.replaceChildren();
-  const purchased=purchaseTypes(rows).map(x=>({group:x.type,count:x.count}));
+  const purchased=mergedProfile(purchaseTypes(rows),imported).map(x=>({group:x.type,count:x.count}));
   if(!purchased.length)profile.append(el('p','Confirm a purchase to personalise your recommendations.','fine'));
   for(const {group,count} of purchased)profile.append(el('div',group+' · '+count+' purchased product'+(count===1?'':'s'),'result'));
   const drops=digest(rows,following,signals.views);
@@ -90,17 +92,31 @@ async function syncSignals(action){
 $('learn').addEventListener('click',()=>save(async()=>{
   if(signals.learning){
     await syncSignals('off');
-    if(!await chrome.permissions.remove(access)&&await chrome.permissions.contains(access))
+    if(!widgetOn&&!await chrome.permissions.remove(access)&&await chrome.permissions.contains(access))
       setStatus('Learning stopped. Remove remaining site access in Chrome settings.',true);
     else setStatus('Learning off. Viewed types cleared.');
   }else{
     if(!await chrome.permissions.request(access)){setStatus('Access declined. Learning stays off.');return;}
-    try{await syncSignals('enable');}catch(e){await chrome.permissions.remove(access);throw e;}
+    try{await syncSignals('enable');}catch(e){if(!widgetOn)await chrome.permissions.remove(access);throw e;}
   }
 }));
 $('clear').addEventListener('click',()=>save(()=>syncSignals('clear')));
+$('history-file').addEventListener('change',()=>save(async()=>{
+  const file=$('history-file').files?.[0];
+  if(!file)return;
+  try{
+    if(file.size>100000)throw Error('Use a CSV under 100 KB.');
+    const next=parseHistory(await file.text());
+    await chrome.storage.local.set({importedPurchases:next});imported=next;
+    drawInterests();$('import-status').textContent='Imported purchase counts for '+Object.keys(next).length+' types.';
+  }catch(e){$('import-status').textContent=e.message||'Import failed.';}
+  finally{$('history-file').value='';}
+}));
+$('clear-import').addEventListener('click',()=>save(async()=>{
+  await chrome.storage.local.set({importedPurchases:{}});imported={};drawInterests();$('import-status').textContent='Imported counts cleared.';
+}));
 chrome.permissions.onRemoved?.addListener(info=>{
-  if(info.origins?.length){signals={learning:false,views:{}};drawInterests();}
+  if(info.origins?.length){signals={learning:false,views:{}};drawInterests();showWidget(false);}
 });
 
 function selectView(next,focus=false){
@@ -108,7 +124,7 @@ function selectView(next,focus=false){
   if(next!==view&&removing){removing=null;render();}view=next;setStatus('');document.documentElement.scrollTop=0;
   for(const name of ['watchlist','track','interests','settings']){
     $('view-'+name).hidden=name!==next;
-    $('tab-'+name).setAttribute('aria-pressed',String(name===next));
+    $('tab-'+name)?.setAttribute('aria-pressed',String(name===next||(name==='watchlist'&&next==='track')));
   }
   $('demo').hidden=!demo&&!rows.length&&next==='watchlist';
   if(focus)(next==='track'?$('url'):$('tab-'+next)).focus();
@@ -213,7 +229,22 @@ $('watch').addEventListener('submit',e=>{e.preventDefault();save(async()=>{
 });});
 $('demo').addEventListener('click',()=>{demo=!demo;targetOnly=false;removing=null;selectView('watchlist');render();$('tab-watchlist').focus();});
 $('add').addEventListener('click',addProduct);
-for(const name of ['watchlist','track','interests','settings'])$('tab-'+name).addEventListener('click',()=>selectView(name));
+$('back-watchlist').addEventListener('click',()=>selectView('watchlist',true));
+for(const name of ['watchlist','interests','settings'])$('tab-'+name).addEventListener('click',()=>selectView(name));
+function showWidget(enabled){
+  widgetOn=enabled;
+  $('widget-toggle').textContent=enabled?'On':'Off';
+  $('widget-toggle').setAttribute('aria-pressed',String(enabled));
+}
+$('widget-toggle').addEventListener('click',()=>save(async()=>{
+  const enable=!widgetOn;
+  if(enable&&!await chrome.permissions.request(access)){setStatus('Site access declined. Shopping button stays off.');return;}
+  const r=await chrome.runtime.sendMessage({widget:enable?'enable':'off'});
+  if(!r||r.error)throw Error('Could not change shopping button.');
+  showWidget(r.enabled);
+  if(!enable&&!signals.learning)await chrome.permissions.remove(access);
+  setStatus(r.enabled?'CartWatch button enabled on supported Myntra shopping pages.':'CartWatch shopping button disabled.');
+}));
 const alertAccess={permissions:['notifications']};
 let alerts=false;
 function showAlerts(on){
@@ -262,9 +293,11 @@ function applyTheme(value){
   else document.documentElement.dataset.theme=$('theme').value;
 }
 $('theme').addEventListener('change',async()=>{try{const value=$('theme').value;await chrome.storage.local.set({[themeKey]:value});applyTheme(value);}catch{setStatus('The theme could not be saved.',true);}});
-try{const data=await chrome.storage.local.get([db,themeKey,'following']);following=categories.filter(c=>data.following?.includes(c));rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
+try{const data=await chrome.storage.local.get([db,themeKey,'following','importedPurchases']);following=categories.filter(c=>data.following?.includes(c));imported=cleanImported(data.importedPurchases);rows=Array.isArray(data[db])?data[db]:[];applyTheme(data[themeKey]);}catch{setStatus('Browser storage is unavailable.',true);}
 render();
 
 try{showAlerts(await chrome.permissions.contains(alertAccess));}catch{$('notify').disabled=true;}
 
 try{await syncSignals('status');}catch{$('views').textContent='Learning status unavailable. Reopen CartWatch.';}
+
+try{const widget=await chrome.runtime.sendMessage({widget:'status'});if(widget&&!widget.error){showWidget(widget.enabled);$('widget-toggle').disabled=false;}}catch{}

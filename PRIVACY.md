@@ -1,4 +1,4 @@
-# CartWatch v0.8 · Draft privacy notice
+# CartWatch v0.10 · Draft privacy notice
 
 CartWatch uses Chrome local extension storage in the current browser profile. People sharing a profile share the same watchlist, follows and preferences. Use different profiles for separate lists.
 
@@ -11,3 +11,7 @@ CartWatch uses Chrome local extension storage in the current browser profile. Pe
 Private prototype. Review this draft, permissions and the actual extension in desktop Chrome before considering distribution.
 
 Specific shopping types are derived locally from the URLs of explicitly confirmed products. Fictional example deals are matched locally, without contacting any merchant or sending notifications.
+
+The optional CSV import reads a user-selected file locally, accepts only product_type and quantity columns, stores only validated aggregate counts, and does not retain the raw file. Clear imported counts removes them, while importing again replaces the previous counts. No source order data is accessed.
+
+The separately opt-in shopping button uses optional Myntra host access to inject a generic launcher on supported public shopping paths; it neither collects page contents nor stores URLs. Learning and launcher toggles are independent and the permission is retained while either is enabled. The toolbar badge displays a count from locally recorded prices, not live offers.

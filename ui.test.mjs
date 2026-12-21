@@ -53,6 +53,15 @@ ui['sample-deals'].click();
 assert.equal(ui['sample-deal-results'].children.length,1);
 assert.match(ui['sample-deal-results'].children[0].textContent,/^DEMO · Running shoes/);
 assert.equal(notifications.length,1);
+ui['history-file'].files=[{size:42,text:async()=> 'product_type,quantity\nPolo shirts,2'}];
+await ui['history-file'].dispatch('change');
+assert.deepEqual(fixture.importedPurchases,{'Polo shirts':2});
+assert.equal(byText(ui['purchase-profile'],'Polo shirts · 2 purchased products').length,1);
+ui['sample-deals'].click();
+assert.ok(ui['sample-deal-results'].children.some(x=>x.textContent.startsWith('DEMO · Cotton polo')));
+await ui['clear-import'].click();
+assert.deepEqual(fixture.importedPurchases,{});
+assert.equal(byText(ui['purchase-profile'],'Polo shirts · 2 purchased products').length,0);
 ui['tab-watchlist'].click();
 await ui.notify.click();
 for(const value of ['2499','1999']){

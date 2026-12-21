@@ -1,7 +1,7 @@
 // Normalized offer matching, independent of any merchant network or account.
 // The caller must supply authorized catalog records; this module makes no requests.
 import {categories, category} from './interests.mjs';
-const kinds = {
+export const kinds = {
   Tops: ['Polo shirts','T-shirts','Shirts','Hoodies','Jackets'],
   Footwear: ['Running shoes','Sneakers','Formal shoes','Sandals','Shoes'],
   Bottoms: ['Jeans','Trousers','Shorts','Joggers'],
@@ -32,9 +32,13 @@ export function purchaseTypes(rows){
   }
   return [...sets].map(([type,set])=>({type,count:set.size})).sort((a,b)=>b.count-a.count||a.type.localeCompare(b.type));
 }
-export function matchDeals(offers, {rows=[], follows=[], minDiscount=25, now=Date.now(), mode='demo'}={}){
+export function matchDeals(offers, {rows=[], follows=[], imported={}, minDiscount=25, now=Date.now(), mode='demo'}={}){
   if(!Number.isInteger(minDiscount)||minDiscount<1||minDiscount>90)return [];
   const profile=new Map(purchaseTypes(rows).map(x=>[x.type,x.count]));
+  for(const label of [...categories,...Object.values(kinds).flat()]){
+    const count=imported?.[label];
+    if(Number.isInteger(count)&&count>0&&count<=10000)profile.set(label,Math.max(profile.get(label)||0,count));
+  }
   const seen=new Set(), output=[];
   for(const offer of offers){
     if(!offer||offer.mode!==mode||!['demo','live'].includes(mode)||offer.inStock!==true)continue;

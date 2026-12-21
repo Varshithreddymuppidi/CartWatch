@@ -1,4 +1,4 @@
-# CartWatch v0.8
+# CartWatch v0.10
 Desktop Chrome, opt-in Myntra shopping companion. No account, telemetry, checkout access, affiliate links, automated browsing or all-sites permission.
 
 ## Interests
@@ -36,3 +36,9 @@ For development only, browser-fixture.cjs uses playwright-core 1.49 and @spartic
 
 ## Category deal matching prototype
 Specific types are inferred from a confirmed item’s supported public product path (for example Polo shirts, Running shoes). Unclear cases fall back to the broad category. This engine accepts normalized, authorized merchant offers, rejects stale/expired/out-of-stock offers, ranks by confirmed type and explicit follows, and selects opted-in, deduplicated alerts. The popup previews fictional offers only; this does not enable desktop alerts or fetch a live feed. A properly licensed provider adapter, fresh offer data and native notification integration are still required. Run node --test *.test.mjs.
+
+## v0.9 simpler navigation and imports
+Three main tabs: Watchlist, For you, Settings. Track is a button within Watchlist. In For you, choose Import previous purchases, then a UTF-8 CSV with exactly product_type,quantity columns, prepared from completed purchases. It works across stores if the counts are normalized to supported types; there is no direct order syncing. Only aggregate counts are saved, replacing the last import. Clear removes counts. Matching uses the larger of imported and confirmed counts instead of assuming they are disjoint. Preview sample deals remains fictional.
+
+## Shopping button and startup badge
+Turn on Settings → Shopping button to grant optional Myntra site access. A compact launcher appears on supported public Myntra shopping/product pages, never checkout or account paths. Click to open the action popup (Chrome 127+); older or unsupported browsers show the toolbar instruction. Turning off removes the widget; learning remains separate. The toolbar badge counts unpaused, unbought watchlist drops at target recorded within 24 hours, refreshed on startup and saved changes. It does not imply background checks, live merchant offers or deal discovery.
